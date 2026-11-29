@@ -1,0 +1,54 @@
+name: 崩溃与卡死
+description: 汉化版崩溃、卡死或长时间无响应
+title: "[崩溃] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从干净安装开始，逐步描述如何触发。上下文越具体，定位越快。
+      placeholder: |
+        1. 启动 Zed
+        2. 执行 …
+        3. 崩溃
+    validations:
+      required: true
+
+  - type: textarea
+    id: behavior
+    attributes:
+      label: 出现现象
+      description: 是崩溃退出、界面冻结，还是整机卡顿
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 汉化版版本
+      placeholder: 例如 1.31.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 系统与安装方式
+      options:
+        - Linux（.deb 安装包）
+        - Linux（tar.gz 或安装脚本）
+        - Linux（自行编译）
+        - Windows（安装器 .exe）
+        - macOS（.dmg）
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志与崩溃报告
+      description: "命令面板的「zed: open log」可打开日志；macOS 崩溃报告在 ~/Library/Logs/DiagnosticReports，Linux 用 journalctl --user -b 取日志。请删除个人路径与令牌"
+      render: text
+    validations:
+      required: true

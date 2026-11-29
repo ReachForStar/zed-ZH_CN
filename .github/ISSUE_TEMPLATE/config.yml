@@ -1,9 +1,9 @@
 # yaml-language-server: $schema=https://www.schemastore.org/github-issue-config.json
 blank_issues_enabled: false
 contact_links:
-  - name: Feature request
-    url: https://github.com/zed-industries/zed/discussions/new?category=feature-requests
-    about: To request a feature, open a new discussion under one of the appropriate categories.
-  - name: Our Discord community
-    url: https://discord.com/invite/zedindustries
-    about: Join our Discord server for real-time discussion and user support.
+  - name: 使用与安装问题
+    url: https://github.com/ReachForStar/zed-ZH_CN/discussions/categories/q-a
+    about: 安装、配置、使用上的问题请在 Discussions 的 Q&A 提问。
+  - name: 想法与建议
+    url: https://github.com/ReachForStar/zed-ZH_CN/discussions/categories/ideas
+    about: 还没定型的想法先在 Discussions 讨论，确认后再开议题。

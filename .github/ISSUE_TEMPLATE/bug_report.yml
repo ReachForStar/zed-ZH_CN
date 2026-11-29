@@ -1,0 +1,77 @@
+name: 缺陷报告
+description: 报告汉化版的缺陷（界面、安装包、更新等）
+title: "[缺陷] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请先搜索现有议题与 [Discussions](https://github.com/ReachForStar/zed-ZH_CN/discussions)，避免重复。
+
+  - type: input
+    id: version
+    attributes:
+      label: 汉化版版本
+      description: 帮助 → 关于 中显示的版本，或 `zed --version` 的输出
+      placeholder: 例如 1.31.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 系统与安装方式
+      options:
+        - Linux（.deb 安装包）
+        - Linux（tar.gz 或安装脚本）
+        - Linux（自行编译）
+        - Windows（安装器 .exe）
+        - macOS（.dmg）
+    validations:
+      required: true
+
+  - type: dropdown
+    id: only_chinese
+    attributes:
+      label: 是否只在汉化界面出现
+      options:
+        - 未确认
+        - 只在汉化版出现，英文原版正常
+        - 英文原版也有同样现象
+    validations:
+      required: true
+
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: 现象
+      description: 实际发生了什么，界面显示什么
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 …
+        2. 点击 …
+        3. 出现 …
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志、截图或录屏
+      description: "Zed 日志可用命令面板的「zed: open log」打开；请删除其中的个人路径与令牌"
+      render: text
+    validations:
+      required: false

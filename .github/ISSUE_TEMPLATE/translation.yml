@@ -1,0 +1,57 @@
+name: 翻译问题
+description: 译文缺失、不准确、术语不一致或排版错乱
+title: "[翻译] "
+labels: ["bug"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: 出现位置
+      description: "哪个界面或菜单（例如「设置 → 编辑器」「命令面板 → git: commit」）"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 问题类型
+      options:
+        - 译文缺失（界面仍是英文）
+        - 译文不准确或语义错误
+        - 术语前后不一致
+        - 排版或标点问题（截断、错位、全角半角）
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 当前显示
+      placeholder: 原样粘贴看到的文字
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 建议译文
+      description: 可附上判断依据（例如上游英文原文）
+    validations:
+      required: false
+
+  - type: input
+    id: version
+    attributes:
+      label: 汉化版版本
+      placeholder: 例如 1.31.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: 截图
+      description: 可拖入图片，便于确认上下文
+    validations:
+      required: false

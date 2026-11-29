@@ -1,0 +1,47 @@
+name: 功能建议
+description: 为本汉化版提出新功能、改进或变更
+title: "[建议] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        # 功能建议
+
+        欢迎 👋
+
+        想为本汉化版提出新功能、改进或变更，这里是正确的位置。
+
+        用这个表单描述你的建议。
+
+  - type: textarea
+    id: main
+    attributes:
+      label: 正文
+      value: |
+        # 你建议什么？
+
+        概述这个功能、改进或变更。
+
+        # 为什么重要？
+
+        它解决什么问题？
+
+        做完之后哪些事变得更容易，或成为可能？
+
+        # 有没有示例或上下文？
+
+        截图、草图、工作流，或其他工具里的例子。
+
+        # 可能的实现方式
+
+        如果你对如何实现有想法，写在这里。
+
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        功能建议的流程与已有讨论见
+        [功能建议区](https://github.com/ReachForStar/zed-ZH_CN/discussions/categories/ideas)。
