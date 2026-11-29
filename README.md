@@ -66,7 +66,7 @@ crates/zed_i18n/locales/
 - **Agent / Agent UI**：保留并强化 fork 特性，包括可恢复消息、混淆字符扫揃（请求与解析后路径同时检查）、markdown 内联图表缓存等。
 - **CI / 发布**：精简 `run_tests.yml` + `release.yml`（三平台未签名包自动发布）；`run_tests` 改为手动触发；`check_style` 增加汉化键完整性检查（`scripts/i18n/check-missing-keys.py`）。三个平台各自输出原生安装包：Linux 为 `.deb`（另附 tar.gz），Windows 为 `.exe` 安装器，macOS 为 `.dmg`。
 - **版本号**：与上游 `main` 的 `crates/zed/Cargo.toml` 保持一致（当前 `1.31.0`），由 `scripts/sync-upstream-version.py` 同步与校验；`release.yml` 另校验不落后于上游最新正式 release、`Cargo.toml`/`Cargo.lock` 一致，标签与 `Cargo.toml` 不一致则拒绝发布。
-- **缺陷修复与发布节奏**：本仓库除汉化与打包等问题之外尽量修复提出的 bug；如果官方已修复，会合并到仓库中，安装包留到下一个版本一同发布。
+- **缺陷修复与发布节奏**：本仓库除汉化与打包等问题之外尽量修复提出的 bug，有新的想法也可以提出来，尝试接入进去，安装包留到下一个版本一同发布；如果官方已修复，会合并到仓库中，安装包留到下一个版本一同发布。
 - **分支策略**：`main` 为稳定发布分支（当前 `v1.31.0`），功能开发在 `develop` 分支进行并 PR 合并至 `main`。
 
 
