@@ -123,3 +123,5 @@
 ## [2026-11-29] docs | README 删除赞助自述与收款码：去掉「本汉化版由 ReachForStar 独立维护，与 Zed Industries 无隶属关系…欢迎扫码支持本仓库的持续维护：」及微信/支付宝收款码表，保留「Zed 由 Zed Industries 开发…可通过其 GitHub Sponsors 赞助」的上游说明。`assets/donate/{wechat,alipay}.png` 从此无引用（未删除，如需清理再议）。docs/wiki 无相关引用
 
 ## [2026-11-29] docs | README 完善：新增「贡献者」小节（本仓口径 `git shortlog -sne main --not upstream/main`，实测 232 条自有提交 = ReachForStar 231 + red_blackTree 1，链接 `CONTRIBUTORS.md`，并写明 GitHub 面板含上游作者不作为本仓口径）与「反馈与讨论」小节（Issues 三类表单、Discussions Q&A/Ideas/Announcements 入口）；`CONTRIBUTORS.md` 补注提交作者名 `red_blackTree` 对应 GitHub 账号 `red-blakTree`。相对链接全部命中（`./CONTRIBUTORS.md`、`./CONTRIBUTING.md`、`./docs/src/development/{macos,linux,windows}.md`）
+
+## [2026-11-29] docs | README 完善（结构重构与事实修正）：删除指向上游 `run_tests` 的 CI 徽章，改挂本仓 Release 徽章；新增目录，章节改为「下载与安装 / 汉化 / 与上游的关系 / 从源码构建 / 常见问题 / 反馈与讨论 / 贡献 / 贡献者 / 许可证」。事实修正：默认语言是简体中文（不再写「不配置则英文」），语言切换位置补设置界面「语言」与菜单需重启；反馈表单改为四类（补功能建议）；「混淆字符扫揃」改「扫描」；`### 安装` 层级归位；原 deb 表格补卸载与未签名提示。新增 FAQ：官方版仍英文、deb 自动更新写 `~/.local/zed.app` 导致系统副本不变、更新说明空白走上游→自建 Release 正文兜底、残留英文回退说明。新增 `entities/readme.md` 记录章节与事实口径（顶部两行审查标记不可删、键数量 4065、维护口径三处同步）并更新 index。校验：相对链接与锚点全部命中、代码围栏成对、行尾转 CRLF

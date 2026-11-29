@@ -10,6 +10,8 @@ updated: 2026-11-29
 
 ## 实体 entities
 
+- [README（本仓库对外说明）](entities/readme.md) — README 的章节顺序、事实口径（默认语言 zh-CN、70 分片 4065 键、四类议题表单、7 个发布产物）、顶部两行审查标记不可删、维护口径三处同步、链接与锚点校验方法
+
 ## 概念 concepts
 
 - [汉化 fork 同步 upstream 的合并模式与特性保留清单](concepts/fork-upstream-sync.md) — fetch 走 HTTPS、diff 判读陷阱、i18n×上游重构冲突解法、内部状态模型重构×fork 特性读旧字段、文案随模块迁移、上游新增测试×fork 特性语义分歧、PR 只开在 fork（上游 remote 无 push）、main 禁强推/禁删除且允许直推、特性保留清单
