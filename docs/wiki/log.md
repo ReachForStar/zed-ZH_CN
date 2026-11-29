@@ -132,3 +132,6 @@
 ## [2026-11-29] docs | 修正 README 版本号口径：合并后上游 main 为 1.32.0、本仓保持 1.31.0，故「与上游 main 一致」与「版本号跟随上游 main」两处说法均已失效；改为「版本号由发布者指定并写入 Cargo.toml/Cargo.lock，release.yml 校验不落后于上游正式 release」，同步 entities/readme 的版本口径条。README 与实体页随之更新
 
 ## [2026-11-29] chore | 仓库维护收尾：`develop` 无独有提交且落后 `main` 569 个，快进到 `a0b09466ee` 并同步远端（`ed4d8b85c3..a0b09466ee`，非强制）；巡检确认 Issues/PR 均为 0、协作者邀请 `347155259` 仍 pending 待本人接受、ruleset `protect-main` 仅保留 `deletion` + `non_fast_forward`、最新 Release 仍为 v1.31.0（未指定新版本号故不打标签）；README 版本号口径与实体页同步修正
+
+
+## [2026-11-29] docs | 完善 GitHub Wiki：由单页扩为「首页 + 安装与更新 / 常见问题 / 汉化与贡献 / 发布流程」四页与 `_Sidebar.md` 导航；内容取自 README 与 docs/wiki 已验证事实（70 模块 4065 键、deb 布局更新边界、更新说明兜底、版本号规则、四类议题表单），不写死上游正式版本号。校验：本地相对链接全部命中、线上 `/wiki/<页名>` 四个主题页 200、`/wiki/Home` 301 跟随后 200、Home HTML 含四个主题页链接。wiki 仓库提交 `b4986b5`；新增 `entities/github-wiki.md` 记录结构、链接与推送方式，更新 index
