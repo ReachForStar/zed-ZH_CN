@@ -3,7 +3,7 @@ title: fork 发布 release 的流程与版本号策略
 type: concept
 tags: [release, tag, workflow, fork, versioning]
 created: 2026-09-26
-updated: 2026-11-25
+updated: 2026-11-29
 status: active
 ---
 
@@ -28,10 +28,12 @@ status: active
 - **版本号判定要先分清上游两条线**：stable/preview 的 tag 提交、`upstream/main` 是不同分支。`git merge-base --is-ancestor <tag> upstream/main` 对 stable tag 通常是**否**（v1.25.3 的父提交就不在 main 上），不能据此判断"上游没发布”。权威依据是 GitHub Releases API 的 `prerelease=false` 清单，而不是 main 的 Cargo.toml 版本号。
 - **fetch 上游 tag 会污染本地标签**：`git fetch <url> refs/tags/v...` 会把上游 tag 直接写进本地 `refs/tags/`，与 fork 的发布标签同名冲突（本次误入 7 个）。fetch 上游 tag 时必须重命名（`refs/tags/vX:+refs/tags/upstream-vX`），用完即删；否则打 fork 标签前先核对 `git rev-parse refs/tags/vX` 指向提交是否在 fork 历史里。
 - **推送**：SSH :22 被墙，标签与 main 一律走 HTTPS（经 git-proxy）：`git push https://github.com/ReachForStar/zed-ZH_CN.git main v1.21.0`；推后 `git update-ref refs/remotes/fork/main <sha>` 同步跟踪引用。
+- **main 是保护分支（2026-11-29）**：仓库 ruleset `protect-main`（id `28336230`，`bypass_actors` 为空，`current_user_can_bypass: never`）对 `refs/heads/main` 禁止删除、禁止非快进推送、要求改动必须经 PR 合并，审批人数为 0（单维护者仓库自身合并即可），merge/squash/rebase 三种合并方式均允许。实测直推被服务端拒绝：`GH013 … Changes must be made through a pull request.`。因此**代码与文档改动一律先推分支、开 PR、再合并**；标签推送不受影响（规则只作用于 `refs/heads/main`）。改动配置用 `gh api -X POST repos/ReachForStar/zed-ZH_CN/rulesets --input <json>` 与 `gh api repos/ReachForStar/zed-ZH_CN/rulesets/28336230`（`PUT` 更新、`DELETE` 移除）。
 - **发布通道仓库地址有两处字面量**：`crates/auto_update/src/auto_update.rs` 的 `GITHUB_RELEASE_REPO`（检查更新、取 Release 正文与更新说明链接）与 `crates/zed/src/zed.rs` 关于页的 `ZH_CN_REPO_URL`（GPL-3.0 §5 署名链接）。两处都必须是同一仓库，改名时一起改；旧名 `MindFlowLab/zed-ZH_CN` 目前只靠 GitHub 301 重定向可用。
 - **标签**：直接在 main 提交上打标签，不单独建 release 分支。早期用轻量标签（`git tag vX.Y.Z`，v1.24.2 及更早），v1.27.0 起改用附注标签（`git tag -a vX.Y.Z -m "Zed 汉化版 vX.Y.Z" <sha>`）以便在 `git tag -n` 里看到版本说明；两种形式 workflow 都按标签名解析版本。
 - **三平台安装包（2026-10-30 起）**：Linux 产出 `zed-zh-cn_<版本>_amd64.deb`（`script/bundle-linux-deb`，另附 `zed-linux-x86_64.tar.gz`）、Windows 产出 `Zed-x86_64.exe`（Inno Setup 安装器，`script/bundle-windows.ps1`）、macOS 产出 `Zed-aarch64.dmg`（`script/bundle-mac`）；三平台另附 `zed-remote-server-*` 包。
 - **deb 打包要点**：包名 `zed-zh-cn` 并 `Conflicts`/`Replaces` `zed`，装到 `/usr/lib/zed`、软链 `/usr/bin/zed`、桌面项与 hicolor 图标放 `/usr/share`；`share/` 不重复装进 `/usr/lib/zed`。运行时 `Depends` 由 `ldd` 实测推导：跳过包内自带同名库，其余映射到 `dpkg -S` 的包名，并对 Ubuntu 24.04 的 t64 改名（`libasound2`、`libglib2.0-0`、`libblkid1`、`libmount1`、`libselinux1`）写「原名 | t64名」备选，使同一份 `.deb` 同时可装 22.04 与 24.04。
+- **Linux 包内的 `libstdc++.so.6` 是有害的（PR #1 提议移除）**：上游 `7b6be29669`（PR #57132）为 Ubuntu 20.04 加进包，但上游构建同在 `ubuntu-2204`，二进制实际要求 glibc 2.35 + `GLIBCXX_3.4.30`，20.04 根本跑不起来；包内旧副本却经 `DT_RPATH $ORIGIN/../lib` 抢先，连宿主 `dlopen` 的 GPU 驱动依赖也被拦（实测复现）。fork PR #1 从 `find_libs` 的 `grep -v` 去掉 `libstdc++.so`，现仍待合并。审查结论见 [Linux 包内 libstdc++ 抢占宿主 GPU 驱动](../queries/bundle-linux-libstdcxx-shadowing.md)。
 - **验证流水线**：`release.yml` 的 `workflow_dispatch` 带 `dry_run` 布尔输入，为真时只构建三平台安装包、跳过创建 Release，用于不打标签验证打包链路。
 - **许可证门禁会拦 AGPL**：三平台打包前都会跑 `cargo about generate --fail -c script/licenses/zed-licenses.toml`，`script/licenses/zed-licenses.toml` 的 `accepted` 列表明确不允许 AGPL。fork 的 `office_preview` 依赖 `pdf-render`，其预发布约束 `"1.0.0-beta.17"` 允许解析到 1.3.x，而 `pdf-render 1.3.1` 经 `pdf-interpret` 拉入 `pdf-render-types 1.0.0`（`AGPL-3.0-only OR 商业许可`），导致三个平台同时失败。改为 `pdf-render = "=1.3.0"` 锁定（`cargo update -p pdf-render --precise 1.3.0`，同时把 `pdf-interpret`/`pdf-syntax` 落回 0.6.2、移除 `pdf-render-types`）。改动依赖后本地先跑同一条 `cargo about generate --fail` 再打标签。
 - **版本号超前会让应用内更新说明变空白**：`view_release_notes_locally` 请求 zed.dev 的 `/api/release_notes/v2/{channel}/{version}`，该接口只为上游自己正式发布过的版本给正文（汉化版 `1.31.0` 返回 200 + 空串）。现按「上游正文 → 自建 GitHub Release 正文 → 都空则报错」三级取舍兜底，正文来源是发布时写入 Release 的 `RELEASE_NOTES.md`；`release_notes_url` 的浏览器链接也已改指 `https://github.com/{GITHUB_RELEASE_REPO}/releases/tag/v{version}`，不再依赖 zed.dev 的 `/releases` 页面。细节见 [应用内查看 Release Note 空白](../queries/release-notes-blank-fork-channel.md)。
