@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-11-26
+updated: 2026-11-29
 ---
 
 # Wiki 索引
@@ -36,4 +36,5 @@ updated: 2026-11-26
 - [2026-11-26 合并 upstream/main（1.32 开发线，11 提交）](queries/upstream-merge-2026-11-26.md) — 唯一冲突为 `fs_watcher.rs` 的 `std::collections` 导入（fork `HashSet` + 上游 `BTreeMap`/`btree_map::Entry` 两侧保留）；`WatchPaths` 由元组结构体改为带字段结构体导致 fork `check_watch_health` 的 `.0` 失效（E0609）改走 `entries`；上游把 `crates/zed/Cargo.toml` 静默抬到 1.32.0 需手工改回 1.31.0 并重裁 lock；11 提交/26 文件、2 批 6161 项测试通过
 - [2026-11-25 合并 upstream/main（1.31.0 线，68 提交）](queries/upstream-merge-2026-11-25.md) — 13 处冲突（workflow 取删除/取 fork、lock 重裁、`bundle-windows.ps1` 随上游删 AGS、`SubagentStatus::Idle` 补分支、两处导入两侧合并）、把 fork 长期保留的 `render_sandbox_authorization_path_row` 旧实现整函数回填为上游 `GrantedWritePath` 版、随上游删 WSL DrvFs 警告并清 4 个死键、9 个新增汉化键、ACP SDK `MaybeUndefined` 与 `Cow` 借用失败链、webrtc 预编译包续传 + `LK_CUSTOM_WEBRTC`、`LC_ALL=C` 测试环境坑、「上游新增行 ⊆ 合并结果」集合核对法，38 套件 7030 项测试数值
 - [2026-11 合并上游 main：冲突消解、编译失败链与 fork 特性核对](queries/upstream-merge-2026-11.md) — 1.29.0（77 提交）合并：13 处冲突（git 面板分支模式、plan 渲染、日期格式设置）、六轮编译失败链（PromptButton 缺失、SharedString/`Cow`、`Fn` 闭包 clone）、汉化补齐 68 个键（settings_ui 49 / git_ui 15 / agent_ui 3 / git_ui_core 1）与「计数对比」审计法、fork 修复与上游实现逐项核对表
+- [Linux 包内 libstdc++ 抢占宿主 GPU 驱动：审查 fork PR #1](queries/bundle-linux-libstdcxx-shadowing.md) — 上游 7b6be29669（PR #57132）为 Ubuntu 20.04 打包 libstdc++，但上游构建同为 ubuntu-2204，二进制实际要 glibc 2.35 + `GLIBCXX_3.4.30`，20.04 本就跑不起来；包内旧副本经 `DT_RPATH $ORIGIN/../lib` 抢先（`dlopen` 的宿主驱动同样被拦，最小实验已复现），标志为宿主 Mesa 需 `GLIBCXX_3.4.32` 时报 `No GPU adapters found`；PR #1 改为不打包，deb 由 `ldd`→`dpkg -S` 自动补 `libstdc++6`；遗留 24.04 实机验证与 fork 保留清单登记
 - [新建智能体会话慢](queries/slow-new-agent-session.md) — ACP registry 智能体二进制首次下发（opencode-v2 2.2.6，258 MB，约 97 秒）是主因；目录路径被当文件读取的 2979 条错误已修（`resolve_location` 先查路径类型，附 `FakeFs::read_call_count` 回归测试）
