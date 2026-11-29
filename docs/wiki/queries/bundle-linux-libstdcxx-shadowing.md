@@ -4,7 +4,7 @@ type: query
 tags: [linux, packaging, bundle-linux, deb, libstdc++]
 created: 2026-11-29
 updated: 2026-11-29
-status: draft
+status: active
 ---
 
 # Linux 包内 libstdc++ 抢占宿主 GPU 驱动：审查 fork PR #1
@@ -16,8 +16,8 @@ fork PR #1（`fix/bundle-linux-drop-bundled-libstdcxx`，作者 red-blakTree）�
 宿主较新内核环境下的 Mesa 驱动（`libSPIRV-Tools` 需要 `GLIBCXX_3.4.32`）被旧的包内副本拦下，
 Vulkan 驱动加载失败、wgpu 报 `No GPU adapters found`、窗口打不开。
 
-本页记录审查结论与实测证据。**结论：机制成立、方向正确；合并前需补 24.04 实机证据，
-并在合并后把「不打包 libstdc++」登记进 fork 保留清单（防上游把这段改回去）。**
+本页记录审查结论与实测证据。**结论：机制成立、方向正确，已并入 main（PR #1，合并提交
+`4a55e434ba`）；「不打包 libstdc++」已登记进 fork 保留清单，防上游把这段改回去。**
 
 ## 根因
 
@@ -58,15 +58,15 @@ Fedora 36+ 自带副本均 ≥ `GLIBCXX_3.4.30`。
 
 ## 遗留与待办
 
-- 未验证项：PR 未给 24.04 实机证据（`dpkg -I` 的 `Depends`、`vulkaninfo`、启动日志）。
-  合并前建议在 24.04 装一次跑这三步。
+- 未验证项：合并没有 24.04 实机证据（`dpkg -I` 的 `Depends`、`vulkaninfo`、启动日志），
+  原始症状 `No GPU adapters found` 未复现；下次发版后在 24.04 装 `.deb` 补跑这三步。
 - 边界回归：`tar.gz` / 自动更新路径没有依赖声明，缺 `libstdc++6` 的极简系统与未配 `nix-ld`
   的 NixOS 会从「能跑」变成加载器缺库。deb 路径由 `Depends` 兜住。
 - 冲突风险：上游 `script/bundle-linux` 仍保留打包与注释，本 PR 改的是同一 hunk，
-  每次上游动这段都会冲突。合并后须在 [fork 同步保留清单](../concepts/fork-upstream-sync.md)
-  登记「遇到该 hunk 冲突取 fork 的『不打包』」。
-- 提交规范：PR 标题缺 `fix(...)` 前缀，提交主题 80 字符（fork 约定 ≤50 字符）。
-  squash 合并时需修正提交信息。
+  每次上游动这段都会冲突；已登记在 [fork 同步保留清单](../concepts/fork-upstream-sync.md)，
+  冲突取 fork 的「不打包」。
+- 提交规范：PR 标题缺 `fix(...)` 前缀、提交主题 80 字符（fork 约定 ≤50 字符）；本次用
+  merge commit 保留贡献者原提交与署名，未改写信息。
 
 ## 关联页面
 
