@@ -3,7 +3,7 @@
 本文件列出**本仓库自己**的提交贡献者。仓库页的 Contributors 面板由 GitHub 按默认分支的全部历史自动统计，fork 必然包含上游 `zed-industries/zed` 的作者，且没有设置项能在这个面板里排除他们；因此以本文件为「本仓库贡献者」的权威列表。
 
 - **ReachForStar** —— 主要贡献者与维护者：简体中文本地化、发布流程与安装包、上游同步。历史身份 `摘星`、`xyx1926885268` 已在 `.mailmap` 里归并到同一账号（提交数会随提交增长，以文末命令的输出为准）。
-- **red_blackTree** —— 1 次提交：`script/bundle-linux` 不再打包 `libstdc++`，修复宿主 Mesa 驱动被包内旧副本拦下的问题（PR #1）。
+- **red_blackTree**（GitHub 账号 `red-blakTree`）—— 1 次提交：`script/bundle-linux` 不再打包 `libstdc++`，修复宿主 Mesa 驱动被包内旧副本拦下的问题（PR #1）。
 
 ## 统计口径
 

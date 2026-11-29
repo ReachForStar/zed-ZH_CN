@@ -121,3 +121,5 @@
 ## [2026-11-29] docs | 润色维护口径：`本仓库除汉化与打包等问题外，尽量修复提出的 bug（官方已修复的会通过合并进入本仓库）；有新想法也欢迎提出，可行的会尝试接入。所有改动随下一个版本的安装包一同发布。`（去掉原文重复的「安装包留到下一个版本一同发布」，把「官方已修复的合并」并入缺陷修复括号，发布节奏收成一句）。三处同步：Wiki 首页「与上游的关系」（wiki 提交 `531be85 → 9d9f7e0`）、`README.md`「缺陷修复与发布节奏」、Discussions 首帖 #5 段落（`updateDiscussion`，14:10:34Z）；知识库 fork-release-publishing 维护口径条同步替换
 
 ## [2026-11-29] docs | README 删除赞助自述与收款码：去掉「本汉化版由 ReachForStar 独立维护，与 Zed Industries 无隶属关系…欢迎扫码支持本仓库的持续维护：」及微信/支付宝收款码表，保留「Zed 由 Zed Industries 开发…可通过其 GitHub Sponsors 赞助」的上游说明。`assets/donate/{wechat,alipay}.png` 从此无引用（未删除，如需清理再议）。docs/wiki 无相关引用
+
+## [2026-11-29] docs | README 完善：新增「贡献者」小节（本仓口径 `git shortlog -sne main --not upstream/main`，实测 232 条自有提交 = ReachForStar 231 + red_blackTree 1，链接 `CONTRIBUTORS.md`，并写明 GitHub 面板含上游作者不作为本仓口径）与「反馈与讨论」小节（Issues 三类表单、Discussions Q&A/Ideas/Announcements 入口）；`CONTRIBUTORS.md` 补注提交作者名 `red_blackTree` 对应 GitHub 账号 `red-blakTree`。相对链接全部命中（`./CONTRIBUTORS.md`、`./CONTRIBUTING.md`、`./docs/src/development/{macos,linux,windows}.md`）

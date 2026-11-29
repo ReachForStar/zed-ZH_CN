@@ -111,6 +111,22 @@ Zed 源代码主要采用 GPL-3.0-or-later 许可，标注部分采用 Apache-2.
 - 依赖报 `failed to satisfy license requirements`？确认该项目的许可证及合规方式，然后将 SPDX 标识符添加到 `script/licenses/zed-licenses.toml` 的 `accepted` 数组。
 - `cargo-about` 找不到依赖的许可证？在 `script/licenses/zed-licenses.toml` 末尾添加 clarification 字段，参见 [cargo-about 文档](https://embarkstudios.github.io/cargo-about/cli/generate/config.html#crate-configuration)。
 
+## 反馈与讨论
+
+- **缺陷、崩溃卡死、翻译问题**：用 [Issues](https://github.com/ReachForStar/zed-ZH_CN/issues/new/choose) 的三类表单（缺陷报告 / 崩溃与卡死 / 翻译问题）提交，表单会问版本、平台与复现步骤。
+- **安装与使用提问**：[Discussions · Q&A](https://github.com/ReachForStar/zed-ZH_CN/discussions/categories/q-a)。
+- **想法与建议**：[Discussions · Ideas](https://github.com/ReachForStar/zed-ZH_CN/discussions/categories/ideas)。
+- **版本公告**：[Discussions · Announcements](https://github.com/ReachForStar/zed-ZH_CN/discussions/categories/announcements)。
+
+## 贡献者
+
+本仓库的贡献者按**本仓库自有提交**统计（`main` 减去 `upstream/main`，身份经 `.mailmap` 归并），完整列表见 [CONTRIBUTORS.md](./CONTRIBUTORS.md)。GitHub 仓库页的 Contributors 面板按默认分支全部历史统计，fork 会带上全部上游作者，不作为本仓口径。
+
+- **ReachForStar**（主要维护者）：简体中文汉化、发布流程与三平台安装包、上游同步。历史身份 `摘星`、`xyx1926885268` 已归并。
+- **red_blackTree**（贡献者）：`script/bundle-linux` 不再打包 `libstdc++`，修复宿主 Mesa 驱动被包内旧副本拦下导致 `No GPU adapters found`、窗口打不开的问题（[#1](https://github.com/ReachForStar/zed-ZH_CN/pull/1)）。
+
+统计命令：`git shortlog -sne main --not upstream/main`。
+
 ## 赞助
 
 Zed 由 **Zed Industries, Inc.** 开发。如希望支持上游项目，可通过其 GitHub Sponsors 赞助，资金直接进入 Zed Industries，不附带任何特权。
