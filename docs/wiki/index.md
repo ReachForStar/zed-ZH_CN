@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-11-29
+updated: 2026-12-01
 ---
 
 # Wiki 索引
@@ -10,6 +10,7 @@ updated: 2026-11-29
 
 ## 实体 entities
 
+- [智能体面板内置命令（/compact、/reload）](entities/agent-builtin-commands.md) — 内置命令由原生智能体公布并挂 Native 分类、`NativeRetryAction` 路由（内置名优先于同名技能/MCP）、`/reload` 不发起模型回合而刷新技能扫描/项目上下文/MCP 设置并写可关闭 notice、i18n 键与测试位置
 - [GitHub Wiki（对外文档页）](entities/github-wiki.md) — 首页 + 安装与更新 / 常见问题 / 汉化与贡献 / 发布流程四页 + `_Sidebar` 导航；中文页名相对链接、仓库文件绝对链接、事实来源与三处维护口径同步、`/wiki` 可达性校验
 - [README（本仓库对外说明）](entities/readme.md) — README 的章节顺序、事实口径（默认语言 zh-CN、70 分片 4065 键、四类议题表单、7 个发布产物）、顶部两行审查标记不可删、维护口径三处同步、链接与锚点校验方法
 
