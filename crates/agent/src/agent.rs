@@ -75,6 +75,7 @@ use std::time::Duration;
 use util::ResultExt;
 use util::path_list::PathList;
 use util::rel_path::RelPath;
+use zed_i18n::t;
 
 const MAXIMUM_RETRY_JITTER_FRACTION: f64 = 0.1;
 
@@ -187,12 +188,14 @@ impl From<&Skill> for NativeAvailableSkill {
 }
 
 pub const COMPACT_COMMAND_NAME: &str = "compact";
+pub const RELOAD_COMMAND_NAME: &str = "reload";
 
 /// Returns the set of MCP prompt names that must be server-qualified
 /// (`/<server>.<name>`) to stay unambiguous in the slash-command popup: names
 /// shared by more than one MCP prompt, or names colliding with a reserved
-/// built-in command (e.g. `/compact`). A built-in always wins an unqualified
-/// invocation, so colliding MCP prompts are only reachable when prefixed.
+/// built-in command (e.g. `/compact` or `/reload`). A built-in always wins an
+/// unqualified invocation, so colliding MCP prompts are only reachable when
+/// prefixed.
 fn ambiguous_mcp_prompt_names<'a>(
     reserved: impl IntoIterator<Item = &'a str>,
     prompt_names: impl IntoIterator<Item = &'a str>,
@@ -276,6 +279,7 @@ enum NativeRetryAction {
         content: Vec<acp_v2::ContentBlock>,
     },
     Compact,
+    Reload,
 }
 
 impl NativeRetryAction {
@@ -287,6 +291,10 @@ impl NativeRetryAction {
         if let Some(parsed_command) = Command::parse(&content) {
             if parsed_command.is_unqualified(COMPACT_COMMAND_NAME) {
                 return Self::Compact;
+            }
+
+            if parsed_command.is_unqualified(RELOAD_COMMAND_NAME) {
+                return Self::Reload;
             }
 
             // Skill scope qualifiers (`/:<name>` and
@@ -1728,14 +1736,21 @@ impl NativeAgent {
                 acp_thread::CommandCategory::Native,
             )),
         );
+        let reload_command = acp_v2::AvailableCommand::Command(
+            acp_v2::Command::new(RELOAD_COMMAND_NAME, t!("agent.commands.reload_description"))
+                .meta(acp_thread::meta_with_command_category(
+                    acp_thread::CommandCategory::Native,
+                )),
+        );
 
         let registry = state.context_server_registry.read(cx);
 
-        // Reserve the built-in command name so a same-named MCP prompt is
+        // Reserve the built-in command names so a same-named MCP prompt is
         // force-prefixed (`/<server>.compact`) and stays reachable: an
-        // unqualified `/compact` always routes to the native command.
+        // unqualified `/compact` or `/reload` always routes to the native
+        // command.
         let ambiguous_prompt_names = ambiguous_mcp_prompt_names(
-            [COMPACT_COMMAND_NAME],
+            [COMPACT_COMMAND_NAME, RELOAD_COMMAND_NAME],
             registry.prompts().map(|p| p.prompt.name.as_str()),
         );
 
@@ -1774,6 +1789,7 @@ impl NativeAgent {
         });
 
         std::iter::once(compact_command)
+            .chain(std::iter::once(reload_command))
             .chain(mcp_commands)
             .collect()
     }
@@ -2280,6 +2296,69 @@ impl NativeAgent {
             })
             .await
         })
+    }
+
+    /// Refresh the agent's discovery state in response to the built-in `/reload`
+    /// slash command: retrigger the skills scan, rebuild the project context
+    /// (rules files and skills), reconcile MCP servers with their settings, and
+    /// republish the available commands. No model turn runs, so the outcome is
+    /// reported through a thread notice instead of assistant text.
+    fn send_reload_command(
+        &mut self,
+        session_id: acp_v2::SessionId,
+        cx: &mut Context<Self>,
+    ) -> Task<Result<acp_v2::StopReason>> {
+        let Some((project_id, acp_thread)) = self
+            .sessions
+            .get(&session_id)
+            .map(|session| (session.project_id, session.acp_thread.clone()))
+        else {
+            return Task::ready(Err(anyhow!("Session not found")));
+        };
+
+        // A scan that found no watchable skills directory reverts to `Idle`, so
+        // retrigger it; a live watch already reports directory changes itself.
+        self.ensure_skills_scan_started(cx);
+
+        let Some(state) = self.projects.get_mut(&project_id) else {
+            return Task::ready(Err(anyhow!("Project state not found for session")));
+        };
+        let context_server_store = state
+            .context_server_registry
+            .read(cx)
+            .server_store()
+            .clone();
+        // The rebuild triggered by this signal pushes fresh skills and slash
+        // commands to every thread in the project, including this one.
+        state.project_context_needs_refresh.send(()).ok();
+
+        context_server_store.update(cx, |store, cx| store.reload_settings(cx));
+
+        let title = t!("agent.commands.reload_notice_title");
+        let notice = acp_v2::Notice::new(acp_v2::NoticeSeverity::Info, title.as_ref())
+            .description(t!("agent.commands.reload_notice_description").to_string());
+        acp_thread
+            .update(cx, |acp_thread, cx| {
+                // Replace the previous reload notice instead of stacking one
+                // banner per invocation.
+                for id in acp_thread
+                    .notices()
+                    .iter()
+                    .filter(|(_, existing)| existing.title == title)
+                    .map(|(id, _)| *id)
+                    .collect::<Vec<_>>()
+                {
+                    acp_thread.dismiss_notice(id, cx);
+                }
+                acp_thread.push_notice(notice, cx);
+            })
+            .log_err();
+
+        if let Err(error) = self.mark_execution_history_prepared(&session_id) {
+            return Task::ready(Err(error));
+        }
+
+        Task::ready(Ok(acp_v2::StopReason::EndTurn))
     }
 
     /// Activate a skill in response to a `/skill-name` slash command. The
@@ -3469,6 +3548,9 @@ impl NativeAgentConnection {
             Some(NativeRetryAction::Compact) => self.0.update(cx, |agent, cx| {
                 agent.send_compact_command(message_id, session_id, cx)
             }),
+            Some(NativeRetryAction::Reload) => self
+                .0
+                .update(cx, |agent, cx| agent.send_reload_command(session_id, cx)),
             None => self.run_turn(session_id, cx, |thread, cx| {
                 thread.update(cx, |thread, cx| thread.resume(cx))
             }),
@@ -5207,6 +5289,63 @@ mod internal_tests {
         }
     }
 
+    #[gpui::test]
+    async fn test_native_reload_command_runs_no_model_turn(cx: &mut TestAppContext) {
+        let fake = init_test(cx);
+        let (connection, agent, _project, acp_thread) = setup_native_agent_session(cx).await;
+        let session_id = acp_thread.read_with(cx, |thread, _| thread.session_id().clone());
+        let thread = cx.update(|cx| native_thread_for_session(&agent, &session_id, cx));
+        thread.update(cx, |thread, cx| thread.set_model(fake.model("fake"), cx));
+
+        for _ in 0..2 {
+            let (receipt, completion) = cx.update(|cx| {
+                connection.submit_native(session_id.clone(), Some(vec!["/reload".into()]), cx)
+            });
+            let receipt = receipt.await.expect("reload accepted");
+            assert_eq!(
+                completion.await.expect("driver completed").expect("noop"),
+                acp_v2::StopReason::EndTurn
+            );
+            assert!(fake.pending_completions().is_empty());
+
+            let saved = thread.read_with(cx, |thread, cx| thread.to_db(cx)).await;
+            let Some(Message::User(marker)) = saved.messages.last().map(|message| message.as_ref())
+            else {
+                panic!("reload retains the accepted empty marker");
+            };
+            assert_eq!(marker.id.message_id(), receipt.message_id);
+            assert!(
+                marker.content.is_empty(),
+                "the command text must stay out of the model history"
+            );
+
+            acp_thread.read_with(cx, |acp_thread, _cx| {
+                assert!(
+                    matches!(acp_thread.foreground_state(), Some(acp_v2::StateUpdate::Idle(idle))
+                    if idle.stop_reason == Some(acp_v2::StopReason::EndTurn))
+                );
+                let Some(acp_thread::AgentThreadEntry::UserMessage(bubble)) =
+                    acp_thread.entries().iter().rev().find(|entry| {
+                        matches!(entry, acp_thread::AgentThreadEntry::UserMessage(_))
+                    })
+                else {
+                    panic!("reload shows the command as a user message");
+                };
+                assert!(matches!(
+                    bubble.content.source_blocks(),
+                    [acp_v2::ContentBlock::Text(text)] if text.text == "/reload"
+                ));
+                let notices = acp_thread.notices();
+                assert_eq!(notices.len(), 1, "repeated reloads replace the notice");
+                assert_eq!(notices[0].1.severity, acp_v2::NoticeSeverity::Info);
+                assert_eq!(
+                    notices[0].1.title,
+                    zed_i18n::lookup("agent.commands.reload_notice_title").into_owned()
+                );
+            });
+        }
+    }
+
     fn setup_native_prompt_server(
         project: &Entity<Project>,
         cx: &mut TestAppContext,
@@ -6100,7 +6239,7 @@ mod internal_tests {
     }
 
     #[gpui::test]
-    async fn test_compact_command_is_available(cx: &mut TestAppContext) {
+    async fn test_built_in_commands_are_available(cx: &mut TestAppContext) {
         init_test(cx);
         let fs = FakeFs::new(cx.executor());
         let project = Project::test(fs.clone(), [], cx).await;
@@ -6124,17 +6263,23 @@ mod internal_tests {
         cx.update(|cx| {
             let commands = acp_thread.read(cx).available_commands();
 
+            let native_command = |name: &str, description: &str| {
+                acp_v2::AvailableCommand::Command(acp_v2::Command::new(name, description).meta(
+                    acp_thread::meta_with_command_category(acp_thread::CommandCategory::Native),
+                ))
+            };
             assert_eq!(
                 commands,
-                &[acp_v2::AvailableCommand::Command(
-                    acp_v2::Command::new(
+                &[
+                    native_command(
                         COMPACT_COMMAND_NAME,
-                        "Summarize the conversation so far to free up context",
-                    )
-                    .meta(acp_thread::meta_with_command_category(
-                        acp_thread::CommandCategory::Native,
-                    ))
-                )],
+                        "Summarize the conversation so far to free up context"
+                    ),
+                    native_command(
+                        RELOAD_COMMAND_NAME,
+                        zed_i18n::lookup("agent.commands.reload_description").as_ref(),
+                    ),
+                ],
             );
         });
     }
@@ -6922,6 +7067,15 @@ mod internal_tests {
         // server-qualified so it stays reachable; unique names stay bare.
         let ambiguous = ambiguous_mcp_prompt_names([COMPACT_COMMAND_NAME], ["compact", "deploy"]);
         assert!(ambiguous.contains("compact"));
+        assert!(!ambiguous.contains("deploy"));
+
+        // Every built-in command name is reserved, not just `/compact`.
+        let ambiguous = ambiguous_mcp_prompt_names(
+            [COMPACT_COMMAND_NAME, RELOAD_COMMAND_NAME],
+            ["compact", "reload", "deploy"],
+        );
+        assert!(ambiguous.contains("compact"));
+        assert!(ambiguous.contains("reload"));
         assert!(!ambiguous.contains("deploy"));
 
         // Without the reservation, a unique MCP prompt is left bare.

@@ -2,3 +2,8 @@ _version = 1
 
 [agent.web_search_tool]
 failed_title = "Web Search Failed"
+
+[agent.commands]
+reload_description = "Reload rules, skills, and MCP server settings"
+reload_notice_title = "Settings and resources reloaded"
+reload_notice_description = "Rules files, skills, and MCP servers were read again."

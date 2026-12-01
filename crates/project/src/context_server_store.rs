@@ -706,6 +706,17 @@ impl ContextServerStore {
         result
     }
 
+    /// Re-resolve MCP server settings from the settings store and reconcile the
+    /// running servers with them. The settings observer already covers file
+    /// watches; this covers callers that need the reconciliation on demand,
+    /// such as the agent's `/reload` command. Servers whose configuration did
+    /// not change keep running.
+    pub fn reload_settings(&mut self, cx: &mut Context<Self>) {
+        self.context_server_settings =
+            Self::resolve_all_context_server_settings(&self.worktree_store, cx);
+        self.available_context_servers_changed(cx);
+    }
+
     fn run_server(
         &mut self,
         server: Arc<ContextServer>,

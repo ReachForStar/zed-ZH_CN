@@ -2,3 +2,8 @@ _version = 1
 
 [agent.web_search_tool]
 failed_title = "网页搜索失败"
+
+[agent.commands]
+reload_description = "重新读取规则文件、技能与 MCP 服务器设置"
+reload_notice_title = "设置与资源已重新加载"
+reload_notice_description = "已重新读取规则文件、技能与 MCP 服务器。"
