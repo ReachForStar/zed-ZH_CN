@@ -30,6 +30,14 @@ status: active
 
 设置文件本身由 `SettingsStore` 的文件监听热加载，`/reload` 不负责重读 settings.json；它补的是监听可能漏掉的派生状态（技能目录扫描、项目上下文缓存、MCP 服务器协调）。
 
+## 外部 ACP 智能体的同名能力
+
+命令由智能体侧公布，Zed 不往外部智能体的命令表里注入任何条目（`AcpThreadEvent::AvailableCommandsUpdated` → `SessionCapabilities::set_available_commands` 是唯一来源），所以结论分三层：
+
+1. **外部智能体可以自己实现 `/reload`**：在 ACP `available_commands_update` 里公布 `reload`，面板就会列出它；输入后因外部命令不带 `CommandCategory::Native` meta，`leading_native_command` 返回 `None`，原文（含 `/reload`）作为普通提示词下发，由 CLI 自己解析执行。反馈可用 ACP v1 `SessionUpdate::Notice` 推送，`notices::from_v1` 转成 v2 notice 后与原生 notice 共用 `render_session_notices` 渲染。
+2. **它刷新不了 Zed 侧资源**：技能目录扫描与项目上下文缓存属于 `NativeAgent`；Zed 的 MCP 服务器列表只在 `NewSessionRequest.mcp_servers`（会话创建/加载）时下发，ACP 没有会话中途更新 MCP 的请求，因此外部智能体在会话内改不了 Zed 侧 MCP 配置，只能换新会话。
+3. **要让 Zed 侧刷新也覆盖外部智能体，必须改客户端**：`thread_view::send` 已有客户端拦截斜杠命令的先例（`/login`、`/logout` 是纯文本判断，不经智能体），照此可在发送前拦截 `/reload`，做 `ContextServerStore::reload_settings` 与提示展示；MCP 部分仍受协议限制（新会话才生效）。
+
 ## 相关代码
 
 - `crates/agent/src/agent.rs`：`COMPACT_COMMAND_NAME` / `RELOAD_COMMAND_NAME`、`build_available_commands_for_project`、`NativeRetryAction`、`send_compact_command` / `send_reload_command`
