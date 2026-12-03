@@ -24,6 +24,7 @@ pub(crate) async fn proxy<Connect>(
 where
     Connect: Future<Output = io::Result<TcpStream>>,
 {
+    const MAX_STARTUP_INPUT: usize = 10 * 1024 * 1024;
     let mut process = AdapterProcess(None);
     let result = async {
         let mut startup_input = Vec::new();
@@ -71,6 +72,9 @@ where
                         let length = length.context("Reading DAP input during startup")?;
                         if length == 0 {
                             break Ok(None);
+                        }
+                        if startup_input.len() + length > MAX_STARTUP_INPUT {
+                            bail!("DAP input during startup exceeds {MAX_STARTUP_INPUT} bytes");
                         }
                         startup_input.extend_from_slice(&buffer[..length]);
                     }

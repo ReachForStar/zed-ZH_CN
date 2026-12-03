@@ -1703,7 +1703,7 @@ async fn get_ghcr_features(
 
 #[cfg(test)]
 mod tests {
-    use std::{path::Path, sync::Arc};
+    use std::{collections::HashMap, path::Path, sync::Arc};
 
     use anyhow::anyhow;
     use fs::FakeFs;
@@ -1729,7 +1729,10 @@ mod tests {
         let environment = context.environment(cx).await;
 
         assert!(!environment.is_empty());
-        assert_eq!(environment, std::env::vars().collect());
+        let expected: HashMap<String, String> = std::env::vars_os()
+            .filter_map(|(name, value)| Some((name.into_string().ok()?, value.into_string().ok()?)))
+            .collect();
+        assert_eq!(environment, expected);
     }
 
     #[gpui::test]

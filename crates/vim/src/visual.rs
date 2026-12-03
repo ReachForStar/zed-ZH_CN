@@ -1352,6 +1352,13 @@ mod test {
         );
         cx.executor().advance_clock(highlight_duration);
         cx.run_until_parked();
+        cx.assert_editor_background_highlights(
+            HighlightKey::HighlightOnYank,
+            indoc! {"
+                The quick brown
+                fox jumps over
+                the lazy dog"},
+        );
 
         cx.simulate_keystrokes("ctrl-v j l y");
         cx.assert_editor_background_highlights(
@@ -1359,6 +1366,15 @@ mod test {
             indoc! {"
                 «Thˇ»e quick brown
                 «foˇ»x jumps over
+                the lazy dog"},
+        );
+        cx.executor().advance_clock(highlight_duration);
+        cx.run_until_parked();
+        cx.assert_editor_background_highlights(
+            HighlightKey::HighlightOnYank,
+            indoc! {"
+                The quick brown
+                fox jumps over
                 the lazy dog"},
         );
     }

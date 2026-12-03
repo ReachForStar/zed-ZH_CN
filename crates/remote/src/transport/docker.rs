@@ -467,12 +467,29 @@ impl DockerExecConnection {
                 .with_context(|| format!("failed to read {local_directory:?}"))?;
             while let Some(entry) = entries.next().await {
                 let entry = entry?;
-                let remote_path =
-                    format!("{remote_directory}/{}", entry.file_name().to_string_lossy());
-                if entry.file_type().await?.is_dir() {
+                let file_name = entry.file_name();
+                let file_name = file_name
+                    .to_str()
+                    .with_context(|| format!("non-UTF-8 file name at {:?}", entry.path()))?;
+                let remote_path = format!("{remote_directory}/{file_name}");
+                let file_type = entry.file_type().await?;
+                if file_type.is_dir() {
                     pending.push((entry.path(), remote_path));
-                } else {
+                } else if file_type.is_file() {
                     files.push((entry.path(), remote_path));
+                } else if file_type.is_symlink() {
+                    // `File::open` follows symlinks; reject links to non-regular files so the
+                    // failure is explicit instead of EISDIR or a hang on a FIFO.
+                    let target = smol::fs::metadata(entry.path())
+                        .await
+                        .with_context(|| format!("failed to stat {:?}", entry.path()))?;
+                    if target.is_file() {
+                        files.push((entry.path(), remote_path));
+                    } else {
+                        anyhow::bail!("unsupported symlink target at {:?}", entry.path());
+                    }
+                } else {
+                    anyhow::bail!("unsupported file type at {:?}", entry.path());
                 }
             }
         }
