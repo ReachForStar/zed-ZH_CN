@@ -46,6 +46,26 @@ status: active
 - `crates/vim/src/visual.rs:1353-1356`：测试第二、三场景未断言高亮清除。
 - `crates/dev_container/src/lib.rs:141-144`：`environment()` 全量并入主机环境变量，`${localEnv:…}` 可读取敏感变量（上游提交 `03a874000c` 的意图如此）。
 
+## 修复（2026-12-03）
+
+按用户要求修复可行动项；经核实为误报、有意设计或理论边界的项不改动。
+
+- `crates/vim/src/visual.rs`：`test_visual_yank_highlight` 第二场景 `advance_clock` 后补高亮清除断言，第三场景末尾补 `advance_clock` + 清除断言。
+- `crates/dev_container/src/lib.rs`：`test_environment_falls_back_to_process_environment` 改用 `vars_os()` + `into_string()` 过滤后比较，与生产 `environment()` 一致，避免非 Unicode 环境变量 panic 与并行 flaky。
+- `crates/remote/src/transport/docker.rs`：`upload_directory_as_remote_user` 遍历按 `file_type()` 分流——目录入 `pending`，普通文件入 `files`；symlink 跟随 `metadata` 后仅接受目标为普通文件，否则明确报错；FIFO/socket 等特殊文件明确报错；文件名先经 `to_str()` 校验，非 UTF-8 直接报错，不再 `to_string_lossy()` 静默改名。
+- `crates/remote_server/src/tcp.rs`：启动期 `startup_input` 加 10 MiB 上限，超限明确报错。
+
+未修项与原因：
+
+- `docker.rs` `build_command` 的 `ensure!(port_forward.is_none())`：误报（见「已核实结论」）。
+- `tcp.rs` stdio 重定向：有意设计（见「已核实结论」）。
+- `docker.rs` 文件大小 TOCTOU：误报——`file.metadata()` 与 `io::copy` 都作用于已打开的同一 fd，路径被替换不影响该 fd。
+- `docker.rs` `try_for_each_concurrent` 失败即停：可接受的失败语义，由调用方清理目标目录。
+- `dap/transport.rs` 启动前缀与适配器 stdout 共用 stderr：协议层耦合，受信适配器下风险低；彻底修复需为状态行开独立通道（协议变更），暂不动。
+- `tcp.rs` `input_closed` 轮询：stdin 为管道时 `POLLHUP` 正常；普通文件 fd 的理论边界不影响实际路径（`forward` 会因 EOF 结束）。
+- `dev_container/features.rs` 数组逗号拼接：上游 `be8084623b` 提交说明明确「数组按逗号拼接，与参考 CLI 一致」，误报。
+- `dev_container/lib.rs` `environment()` 全量并入主机环境：上游 `03a874000c` 的明确意图。
+
 ## 关联页面
 
 - [2026-11-29 合并 upstream/main（1.32 开发线，28 提交）](upstream-merge-2026-11-29.md)

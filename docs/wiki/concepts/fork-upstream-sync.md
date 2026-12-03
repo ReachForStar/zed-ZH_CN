@@ -3,7 +3,7 @@ title: 汉化 fork 同步 upstream 的合并模式与特性保留清单
 type: concept
 tags: [fork, upstream, merge, i18n, workflow]
 created: 2026-09-26
-updated: 2026-11-29
+updated: 2026-12-03
 status: active
 ---
 
@@ -78,6 +78,7 @@ status: active
 - `crates/acp_thread/src/acp_thread.rs` 的 `resolve_location` 用 `project.fs().metadata()` 跳过目录路径（上游未修，会为每个目录位置记 EISDIR 错误并可能在项目外创建工作树）；合并后确认该判断仍在，`FakeFs::read_call_count` 仍是 `test_tool_locations_skip_directories` 的断言依据。
 - `crates/auto_update` 的自建更新通道：`GITHUB_RELEASE_REPO`（现名 `ReachForStar/zed-ZH_CN`）、`release_tag` 去 `pre`/`build` 后拼 tag、`select_github_asset` 资产选择、`fork_release_notes` + `select_release_notes` 的更新说明三级兜底，以及 `release_notes_url` 指汉化版 GitHub Release 页面；`crates/zed/src/zed.rs` 关于页的 `ZH_CN_REPO_URL` 必须是同一仓库。上游若改 `github_releases::GithubRelease` 字段，fork 依赖的 `body` 要跟着核对。`crates/auto_update` 的 dev-dependencies 需保留 `db` 的 `test-support` feature，否则 `test_auto_update_downloads` 在 `db::ThreadSafeConnection::global` panic。
 - `script/bundle-linux` 的 `find_libs` 不打包 `libstdc++.so`（fork 刻意与上游相反：上游 `7b6be29669`（PR #57132）为 Ubuntu 20.04 加回该副本，但上游构建同在 `ubuntu-2204`、二进制实际要 glibc 2.35 + `GLIBCXX_3.4.30`，20.04 本就跑不起来；包内旧副本经 `DT_RPATH $ORIGIN/../lib` 抢先，宿主 `dlopen` 的 GPU 驱动会被拦。合并该 hunk 冲突时取 fork 侧。见 [Linux 包内 libstdc++ 抢占宿主 GPU 驱动](../queries/bundle-linux-libstdcxx-shadowing.md)。
+- **审查修复补丁（2026-12-03）**：对上游代码的 fork 侧修补，合并上游若改动同 hunk 会冲突，取 fork 侧——`crates/remote/src/transport/docker.rs` 的 `upload_directory_as_remote_user` 遍历（特殊文件与非 UTF-8 文件名显式报错）、`crates/remote_server/src/tcp.rs` 的 `MAX_STARTUP_INPUT`（10 MiB）、`crates/vim/src/visual.rs` 的 `test_visual_yank_highlight` 清除断言、`crates/dev_container/src/lib.rs` 的 `test_environment_falls_back_to_process_environment`（`vars_os`）。见 [审查近十次提交](../queries/review-last-10-commits-2026-12-03.md)。
 - `README.md` 顶部 `> [!IMPORTANT]` 与 `> Remove this line ...` 两行完好（.rules 硬规则，勿删）。
 
 ## 关联页面
