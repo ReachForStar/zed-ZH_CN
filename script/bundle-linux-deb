@@ -12,9 +12,8 @@
 # 包名用 zed-zh-cn 并 Conflicts/Replaces 官方 zed 包，避免与系统或官网安装的
 # zed 争用 /usr/bin/zed。
 #
-# 运行时依赖由 ldd 实测推导：只声明包内未附带的系统库，再映射到 Debian 包名。
-# Ubuntu 24.04 把部分库改名为 *t64（glibc 时间过渡），故对这些包用「原名 | t64名」
-# 备选，否则同一份 .deb 在 24.04 上装不上。
+# 运行时依赖由 dpkg-shlibdeps 按 ELF 符号生成，保留最低版本约束。
+# 包内共享库一并分析其系统依赖；GLib 的内部依赖交给系统包管理。
 #
 # 用法：
 #   script/bundle-linux-deb                     # 用 target/release/zed-linux-<arch>.tar.gz
@@ -60,10 +59,12 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-command -v dpkg-deb >/dev/null || {
-  echo "缺少 dpkg-deb：.deb 打包需要 dpkg（Debian/Ubuntu 自带）。" >&2
-  exit 1
-}
+for tool in dpkg-deb dpkg-gensymbols dpkg-shlibdeps; do
+  command -v "$tool" >/dev/null || {
+    echo "缺少 $tool：请先安装 dpkg-dev（sudo apt install dpkg-dev）。" >&2
+    exit 1
+  }
+done
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
@@ -164,47 +165,33 @@ cp "$licenses" "${pkg_root}/usr/share/doc/${package}/licenses.md"
 chmod 0644 "${pkg_root}/usr/share/doc/${package}/licenses.md"
 shopt -u nullglob
 
-# 运行时依赖：取两个二进制的直接依赖，跳过包内已自带的同名库（按文件名判断，
-# ldd 解析到的是系统路径，不能按路径排除）。
-mapfile -t needed_libs < <(
-  for elf in "${app_dir}/libexec/zed-editor" "${app_dir}/bin/zed"; do
-    ldd "$elf" | awk '/=> \//{print $3}'
-  done | sort -u
+# 临时符号元数据将包内库归到本包，避免回退到宿主机同名库的依赖信息。
+mapfile -d '' -t bundled_libs < <(
+  find "${pkg_root}/usr/lib/zed/lib" -type f -name '*.so*' -print0
 )
+mkdir -p "${work_dir}/debian"
+printf 'Source: %s\n\nPackage: %s\nArchitecture: %s\n' \
+  "$package" "$package" "$deb_arch" > "${work_dir}/debian/control"
+if ((${#bundled_libs[@]})); then
+  (
+    cd "$work_dir"
+    dpkg-gensymbols -q -p"$package" -P"$pkg_root" -v"$version" \
+      "${bundled_libs[@]/#/-e}"
+  )
+fi
+depends_list="$(
+  cd "$work_dir"
+  dpkg-shlibdeps -O -x"$package" -l"${pkg_root}/usr/lib/zed/lib" \
+    "${pkg_root}/usr/lib/zed/libexec/zed-editor" \
+    "${pkg_root}/usr/lib/zed/bin/zed" "${bundled_libs[@]}"
+)"
+depends_list="${depends_list#shlibs:Depends=}"
+rm -f "${pkg_root}/DEBIAN/symbols"
 
-# Ubuntu 24.04 的 t64 改名：同一 .deb 要能同时装进 22.04 与 24.04
-declare -A t64_alternatives=(
-  [libasound2]="libasound2 | libasound2t64"
-  [libglib2.0-0]="libglib2.0-0 | libglib2.0-0t64"
-  [libblkid1]="libblkid1 | libblkid1t64"
-  [libmount1]="libmount1 | libmount1t64"
-  [libselinux1]="libselinux1 | libselinux1t64"
-)
-
-declare -A depends=()
-for lib in "${needed_libs[@]}"; do
-  [[ -e "${app_dir}/lib/$(basename "$lib")" ]] && continue
-  real_lib="$(readlink -f "$lib")"
-  # dpkg 记录的是安装时的路径：merged-usr 系统上 /lib/... 与 /usr/lib/... 指同一文件，
-  # 两种写法都要试，否则 glibc 这类库会查不到归属包。
-  owner_line=""
-  for candidate in "$real_lib" "${real_lib/#\/usr\/lib//lib}"; do
-    owner_line="$(dpkg -S "$candidate" 2>/dev/null | head -n 1)" || owner_line=""
-    [[ -n "$owner_line" ]] && break
-  done
-  [[ -n "$owner_line" ]] || {
-    echo "无法确定 $real_lib 所属的 Debian 包，无法写 Depends。" >&2
-    exit 1
-  }
-  owner="${owner_line%%:*}"
-  owner="${owner%%,*}"
-  depends["${t64_alternatives[$owner]:-$owner}"]=1
-done
-# 二进制以 glibc 与 libgcc 为基线依赖（ldd 里可能被解析到包内的其它库）
-depends["libc6"]=1
-depends["libgcc-s1"]=1
-
-depends_list="$(printf '%s\n' "${!depends[@]}" | sort | paste -sd, - | sed 's/,/, /g')"
+# 兼容 22.04 与 t64 改名后的系统，两侧使用相同的符号版本约束。
+depends_list="$(sed -E \
+  's/(^|, )(libasound2|libglib2[.]0-0)(t64)?( \([^)]*\))?/\1\2\4 | \2t64\4/g' \
+  <<< "$depends_list")"
 
 installed_size="$(du -sk "${pkg_root}/usr" | cut -f1)"
 

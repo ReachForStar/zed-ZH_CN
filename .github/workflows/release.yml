@@ -106,6 +106,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang-18 lld-18 llvm-18
 
+      - name: 验证 .deb 依赖生成
+        run: ./script/test-bundle-linux-deb
+
       - name: 下载 wasi-sdk
         run: ./script/download-wasi-sdk
 
@@ -135,6 +138,30 @@ jobs:
           name: zed-remote-server-linux-x86_64.gz
           path: target/zed-remote-server-linux-x86_64.gz
           if-no-files-found: error
+
+  validate_linux_deb:
+    name: 验证 Ubuntu ${{ matrix.ubuntu }} 安装
+    needs: bundle_linux_x86_64
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: ubuntu:${{ matrix.ubuntu }}
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ["22.04", "24.04", "26.04"]
+    steps:
+      - name: 下载实际 .deb 安装包
+        uses: actions/download-artifact@v4
+        with:
+          name: zed-zh-cn-linux-x86_64.deb
+
+      - name: 安装并检查 Zed CLI
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install --yes --no-install-recommends --no-remove ./zed-zh-cn_*_amd64.deb
+          zed --version
 
   bundle_windows_x86_64:
     name: 构建 Windows x86_64
@@ -295,6 +322,7 @@ jobs:
       - bundle_linux_x86_64
       - bundle_windows_x86_64
       - bundle_macos_aarch64
+      - validate_linux_deb
     runs-on: ubuntu-latest
     steps:
       - name: 检出代码

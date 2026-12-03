@@ -57,6 +57,7 @@ if [[ -n $apt ]]; then
     musl-tools
     musl-dev
     build-essential
+    dpkg-dev
     pipewire
     xdg-desktop-portal
   )
