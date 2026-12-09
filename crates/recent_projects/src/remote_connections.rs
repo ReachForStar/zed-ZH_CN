@@ -234,27 +234,32 @@ pub async fn open_remote_project(
             cx.update(|cx| (app_state.build_window_options)(workspace_position.display, cx));
         options.window_bounds = workspace_position.window_bounds;
 
-        let window = cx.open_window(options, |window, cx| {
-            let project = project::Project::local(
-                app_state.client.clone(),
-                app_state.node_runtime.clone(),
-                app_state.user_store.clone(),
-                app_state.languages.clone(),
-                app_state.fs.clone(),
-                None,
-                project::LocalProjectFlags {
-                    init_worktree_trust: false,
-                    ..Default::default()
-                },
-                cx,
-            );
-            let workspace = cx.new(|cx| {
-                let mut workspace = Workspace::new(None, project, app_state.clone(), window, cx);
-                workspace.centered_layout = workspace_position.centered_layout;
-                workspace
-            });
-            cx.new(|cx| MultiWorkspace::new(workspace, window, cx))
-        })?;
+        let centered_layout = workspace_position.centered_layout;
+        let app_state_for_window = app_state.clone();
+        let window = cx
+            .open_window(options, move |window, cx| {
+                let project = project::Project::local(
+                    app_state_for_window.client.clone(),
+                    app_state_for_window.managed_resources.clone(),
+                    app_state_for_window.user_store.clone(),
+                    app_state_for_window.languages.clone(),
+                    app_state_for_window.fs.clone(),
+                    None,
+                    project::LocalProjectFlags {
+                        init_worktree_trust: false,
+                        ..Default::default()
+                    },
+                    cx,
+                );
+                let workspace = cx.new(|cx| {
+                    let mut workspace =
+                        Workspace::new(None, project, app_state_for_window.clone(), window, cx);
+                    workspace.centered_layout = centered_layout;
+                    workspace
+                });
+                cx.new(|cx| MultiWorkspace::new(workspace, window, cx))
+            })
+            .await?;
         let workspace = window.update(cx, |multi_workspace, _, _cx| {
             multi_workspace.workspace().clone()
         })?;
@@ -569,7 +574,6 @@ mod tests {
     use fs::FakeFs;
     use gpui::{AppContext, Entity, TestAppContext};
     use http_client::BlockedHttpClient;
-    use node_runtime::NodeRuntime;
     use project::Project;
     use remote::RemoteClient;
     use remote_server::{HeadlessAppState, HeadlessProject};
@@ -713,7 +717,7 @@ mod tests {
             Project::remote(
                 stale_client.clone(),
                 app_state.client.clone(),
-                app_state.node_runtime.clone(),
+                app_state.managed_resources.clone(),
                 app_state.user_store.clone(),
                 app_state.languages.clone(),
                 app_state.fs.clone(),
@@ -838,17 +842,19 @@ mod tests {
 
         server_cx.update(HeadlessProject::init);
         let http_client = Arc::new(BlockedHttpClient);
-        let node_runtime = NodeRuntime::unavailable();
         let languages = Arc::new(language::LanguageRegistry::new(server_cx.executor()));
         let proxy = Arc::new(ExtensionHostProxy::new());
 
         let _headless = server_cx.new(|cx| {
             HeadlessProject::new(
                 HeadlessAppState {
-                    session: server_session,
+                    session: server_session.clone(),
                     fs: remote_fs.clone(),
                     http_client,
-                    node_runtime,
+                    managed_resources: HeadlessProject::create_managed_resources(
+                        server_session,
+                        cx,
+                    ),
                     languages,
                     extension_host_proxy: proxy,
                     startup_time: std::time::Instant::now(),
@@ -916,17 +922,19 @@ mod tests {
 
         server_cx.update(HeadlessProject::init);
         let http_client = Arc::new(BlockedHttpClient);
-        let node_runtime = NodeRuntime::unavailable();
         let languages = Arc::new(language::LanguageRegistry::new(server_cx.executor()));
         let proxy = Arc::new(ExtensionHostProxy::new());
 
         let headless = server_cx.new(|cx| {
             HeadlessProject::new(
                 HeadlessAppState {
-                    session: server_session,
+                    session: server_session.clone(),
                     fs: remote_fs.clone(),
                     http_client,
-                    node_runtime,
+                    managed_resources: HeadlessProject::create_managed_resources(
+                        server_session,
+                        cx,
+                    ),
                     languages,
                     extension_host_proxy: proxy,
                     startup_time: std::time::Instant::now(),
@@ -989,7 +997,7 @@ mod tests {
             Project::remote(
                 other_remote_client,
                 app_state.client.clone(),
-                app_state.node_runtime.clone(),
+                app_state.managed_resources.clone(),
                 app_state.user_store.clone(),
                 app_state.languages.clone(),
                 app_state.fs.clone(),
@@ -1161,17 +1169,19 @@ mod tests {
 
         server_cx.update(HeadlessProject::init);
         let http_client = Arc::new(BlockedHttpClient);
-        let node_runtime = NodeRuntime::unavailable();
         let languages = Arc::new(language::LanguageRegistry::new(server_cx.executor()));
         let proxy = Arc::new(ExtensionHostProxy::new());
 
         let _headless = server_cx.new(|cx| {
             HeadlessProject::new(
                 HeadlessAppState {
-                    session: server_session,
+                    session: server_session.clone(),
                     fs: remote_fs.clone(),
                     http_client,
-                    node_runtime,
+                    managed_resources: HeadlessProject::create_managed_resources(
+                        server_session,
+                        cx,
+                    ),
                     languages,
                     extension_host_proxy: proxy,
                     startup_time: std::time::Instant::now(),
@@ -1253,17 +1263,19 @@ mod tests {
 
         server_cx.update(HeadlessProject::init);
         let http_client = Arc::new(BlockedHttpClient);
-        let node_runtime = NodeRuntime::unavailable();
         let languages = Arc::new(language::LanguageRegistry::new(server_cx.executor()));
         let proxy = Arc::new(ExtensionHostProxy::new());
 
         let _headless = server_cx.new(|cx| {
             HeadlessProject::new(
                 HeadlessAppState {
-                    session: server_session,
+                    session: server_session.clone(),
                     fs: remote_fs.clone(),
                     http_client: http_client.clone(),
-                    node_runtime: node_runtime.clone(),
+                    managed_resources: HeadlessProject::create_managed_resources(
+                        server_session,
+                        cx,
+                    ),
                     languages: languages.clone(),
                     extension_host_proxy: proxy.clone(),
                     startup_time: std::time::Instant::now(),
@@ -1321,10 +1333,13 @@ mod tests {
         let _headless_2 = server_cx.new(|cx| {
             HeadlessProject::new(
                 HeadlessAppState {
-                    session: server_session_2,
+                    session: server_session_2.clone(),
                     fs: remote_fs.clone(),
                     http_client,
-                    node_runtime,
+                    managed_resources: HeadlessProject::create_managed_resources(
+                        server_session_2,
+                        cx,
+                    ),
                     languages,
                     extension_host_proxy: proxy,
                     startup_time: std::time::Instant::now(),
@@ -1477,10 +1492,13 @@ mod tests {
         let headless = server_cx.new(|cx| {
             HeadlessProject::new(
                 HeadlessAppState {
-                    session: server_session,
+                    session: server_session.clone(),
                     fs: remote_fs,
                     http_client: Arc::new(BlockedHttpClient),
-                    node_runtime: NodeRuntime::unavailable(),
+                    managed_resources: HeadlessProject::create_managed_resources(
+                        server_session,
+                        cx,
+                    ),
                     languages,
                     extension_host_proxy: Arc::new(ExtensionHostProxy::new()),
                     startup_time: std::time::Instant::now(),

@@ -272,6 +272,7 @@ tab_changes = "Changes"
 tab_history = "History"
 toggle_tab = "Toggle %{tab} Tab"
 no_repository_found = "No repository found"
+failed_to_open_repository = "Failed to open the repository"
 history_load_failed = "Failed to load commit history"
 loading_commit_history = "Loading Commit History…"
 no_commits_yet = "No commits yet"
@@ -380,6 +381,7 @@ select_repository = "Select a repository..."
 [git_ui.solo_diff_view]
 show_changes_only = "Show Changes Only"
 show_full_file = "Show Full File"
+select_diff_base = "Select Diff Base"
 
 [git_ui.staged_diff]
 unstage_hunk = "Unstage Hunk"

@@ -272,6 +272,7 @@ tab_changes = "更改"
 tab_history = "历史"
 toggle_tab = "切换%{tab}标签页"
 no_repository_found = "未找到仓库"
+failed_to_open_repository = "无法打开仓库"
 history_load_failed = "加载提交历史失败"
 loading_commit_history = "正在加载提交历史…"
 no_commits_yet = "暂无提交"
@@ -380,6 +381,7 @@ select_repository = "选择一个仓库…"
 [git_ui.solo_diff_view]
 show_changes_only = "仅显示更改"
 show_full_file = "显示完整文件"
+select_diff_base = "选择差异基准"
 
 [git_ui.staged_diff]
 unstage_hunk = "取消暂存更改块"

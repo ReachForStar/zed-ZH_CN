@@ -54,6 +54,10 @@ workspace.notifications.copy_description = "Copy Description"
 workspace.notifications.click_to_close_caps = "Click to Close"
 workspace.notifications.shift_click_to_suppress = "Shift-click to Suppress"
 workspace.notifications.ok = "OK"
+workspace.notifications.permission_required = "Permission required"
+workspace.notifications.previous_request = "Previous request"
+workspace.notifications.next_request = "Next request"
+workspace.notifications.deny_all_pending_requests = "Deny all pending requests"
 
 # status_bar.rs — sidebar toggle tooltip
 workspace.status_bar.open_threads_sidebar = "Open Threads Sidebar"

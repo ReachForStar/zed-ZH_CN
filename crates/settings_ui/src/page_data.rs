@@ -9980,6 +9980,32 @@ fn ai_page(cx: &App) -> SettingsPage {
                 files: USER,
             }),
             SettingsPageItem::SettingItem(SettingItem {
+                title: t!("settings_ui.page_data.agent_terminal_output_limit_bytes_title").into(),
+                description: t!(
+                    "settings_ui.page_data.agent_terminal_output_limit_bytes_description"
+                )
+                .into(),
+                field: Box::new(SettingField {
+                    organization_override: None,
+                    json_path: Some("agent.terminal_output_limit_bytes"),
+                    pick: |settings_content| {
+                        settings_content
+                            .agent
+                            .as_ref()?
+                            .terminal_output_limit_bytes
+                            .as_ref()
+                    },
+                    write: |settings_content, value, _| {
+                        settings_content
+                            .agent
+                            .get_or_insert_default()
+                            .terminal_output_limit_bytes = value;
+                    },
+                }),
+                metadata: None,
+                files: USER,
+            }),
+            SettingsPageItem::SettingItem(SettingItem {
                 title: t!("settings_ui.page_data.agent_thinking_display_title").into(),
                 description: t!("settings_ui.page_data.agent_thinking_display_description").into(),
                 field: Box::new(SettingField {

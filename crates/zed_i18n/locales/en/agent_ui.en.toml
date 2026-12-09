@@ -67,10 +67,6 @@ stop_this_command_meta = "Also possible by placing your cursor inside the termin
 exited_with_code = "Exited with code %{code}"
 sandbox_learn_more = "%{detail} Click to learn more about sandboxing."
 
-[agent_ui.agent_notification]
-view = "View"
-dismiss = "Dismiss"
-
 [agent_ui.message_editor]
 cut = "Cut"
 copy = "Copy"
@@ -542,6 +538,8 @@ refusal_message = "%{model} refused to respond to this prompt. This can happen w
 authentication_required = "Authentication Required"
 free_usage_exceeded = "Free Usage Exceeded"
 payment_required_message = "You reached your free usage limit. Upgrade to Zed Pro for more prompts."
+delta_plan_message = "Your organization is on a Delta plan. Create a new organization to subscribe to Zed."
+manage_subscription = "Manage Subscription"
 failed_to_install = "Failed to Install"
 failed_to_launch = "Failed to Launch"
 server_exited_with_status = "Server exited with status %{status}"

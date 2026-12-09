@@ -20,6 +20,7 @@ what_you_get = "以下是你将享有的权益："
 welcome_zed_business = "欢迎使用 Zed Business"
 welcome_zed_vip = "欢迎使用 Zed VIP"
 welcome_zed_student = "欢迎使用 Zed Student"
+manage_subscription = "管理订阅"
 
 [ai_onboarding.young_account_banner]
 disclaimer = "为防止服务被滥用，注册不足 30 天的 GitHub 账号无法试用 Pro。你可以联系 billing-support@zed.dev 申请例外。"

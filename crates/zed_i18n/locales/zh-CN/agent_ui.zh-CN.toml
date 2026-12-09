@@ -67,10 +67,6 @@ stop_this_command_meta = "也可以将光标置于终端内，使用常规终端
 exited_with_code = "已退出，退出码 %{code}"
 sandbox_learn_more = "%{detail} 点击了解沙箱详情。"
 
-[agent_ui.agent_notification]
-view = "查看"
-dismiss = "关闭"
-
 [agent_ui.message_editor]
 cut = "剪切"
 copy = "复制"
@@ -542,6 +538,8 @@ refusal_message = "%{model} 拒绝回应此提示词。当模型认为提示词�
 authentication_required = "需要认证"
 free_usage_exceeded = "已超出免费用量"
 payment_required_message = "你已达到免费用量上限。升级到 Zed Pro 以获取更多提问次数。"
+delta_plan_message = "你的组织正在使用 Delta 套餐。请创建新组织以订阅 Zed。"
+manage_subscription = "管理订阅"
 failed_to_install = "安装失败"
 failed_to_launch = "启动失败"
 server_exited_with_status = "服务器已退出，状态为 %{status}"

@@ -47,7 +47,7 @@ pub use settings_json::*;
 pub use settings_store::{
     DefaultSemanticTokenRules, InvalidSettingsError, LSP_SETTINGS_SCHEMA_URL_PREFIX,
     LocalSettingsKind, LocalSettingsPath, MigrationStatus, Settings, SettingsFile,
-    SettingsJsonSchemaParams, SettingsKey, SettingsLocation, SettingsParseResult, SettingsStore,
+    SettingsJsonSchemaParams, SettingsLocation, SettingsParseResult, SettingsStore,
 };
 pub use ui_language_setting::*;
 

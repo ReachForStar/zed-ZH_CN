@@ -20,6 +20,7 @@ what_you_get = "Here's what you get:"
 welcome_zed_business = "Welcome to Zed Business"
 welcome_zed_vip = "Welcome to Zed VIP"
 welcome_zed_student = "Welcome to Zed Student"
+manage_subscription = "Manage Subscription"
 
 [ai_onboarding.young_account_banner]
 disclaimer = "To prevent abuse of our service, GitHub accounts created fewer than 30 days ago are not eligible for the Pro trial. You can request an exception by reaching out to billing-support@zed.dev"

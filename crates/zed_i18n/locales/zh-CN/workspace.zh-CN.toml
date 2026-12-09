@@ -54,6 +54,10 @@ workspace.notifications.copy_description = "复制描述"
 workspace.notifications.click_to_close_caps = "点击关闭"
 workspace.notifications.shift_click_to_suppress = "按住 Shift 点击以抑制"
 workspace.notifications.ok = "确定"
+workspace.notifications.permission_required = "需要授权"
+workspace.notifications.previous_request = "上一个请求"
+workspace.notifications.next_request = "下一个请求"
+workspace.notifications.deny_all_pending_requests = "拒绝所有待处理请求"
 
 # status_bar.rs — 侧边栏切换 tooltip
 workspace.status_bar.open_threads_sidebar = "打开对话侧边栏"
