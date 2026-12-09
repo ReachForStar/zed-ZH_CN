@@ -99,6 +99,12 @@ jobs:
       - name: 安装 Linux 系统依赖
         run: ./script/linux
 
+      - name: 安装 .deb 打包工具
+        run: sudo apt-get install -y dpkg-dev pkg-config
+
+      - name: 验证 .deb 依赖生成
+        run: ./tests/test-bundle-linux-deb
+
       - name: 安装 clang-18
         run: |
           wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc >/dev/null
@@ -135,6 +141,35 @@ jobs:
           name: zed-remote-server-linux-x86_64.gz
           path: target/zed-remote-server-linux-x86_64.gz
           if-no-files-found: error
+
+  validate_linux_deb:
+    name: 验证 Ubuntu ${{ matrix.ubuntu }} 安装
+    needs: bundle_linux_x86_64
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ["22.04", "24.04", "26.04"]
+    steps:
+      - name: 下载 .deb 安装包
+        uses: actions/download-artifact@v4
+        with:
+          name: zed-zh-cn-linux-x86_64.deb
+
+      - name: 在 ${{ matrix.ubuntu }} 容器安装并运行 CLI
+        # 容器内是 root，Zed 默认拒绝 root，验证时显式放行
+        run: |
+          docker run --rm \
+            -e ZED_ALLOW_ROOT=true \
+            -v "${PWD}:/pkg:ro" \
+            "ubuntu:${{ matrix.ubuntu }}" \
+            bash -c '
+              apt-get update &&
+              DEBIAN_FRONTEND=noninteractive apt-get install \
+                --yes --no-install-recommends /pkg/zed-zh-cn_*_amd64.deb &&
+              zed --version
+            '
 
   bundle_windows_x86_64:
     name: 构建 Windows x86_64
@@ -295,6 +330,7 @@ jobs:
       - bundle_linux_x86_64
       - bundle_windows_x86_64
       - bundle_macos_aarch64
+      - validate_linux_deb
     runs-on: ubuntu-latest
     steps:
       - name: 检出代码

@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+mkdir -p "${repo_root}/tmp"
+work_dir="$(mktemp -d "${repo_root}/tmp/deb-test.XXXXXX")"
+trap 'rm -rf "$work_dir"' EXIT
+app_dir="${work_dir}/input with spaces/zed.app"
+output_dir="${work_dir}/output"
+cc="${CC:-cc}"
+mkdir -p "${app_dir}/bin" "${app_dir}/libexec" "${app_dir}/lib" \
+  "${app_dir}/share/applications" "${app_dir}/share/icons/hicolor/1x1/apps"
+printf 'SPDX-License-Identifier: GPL-3.0-or-later\n' > "${app_dir}/licenses.md"
+cat > "${app_dir}/share/applications/zed.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Zed packaging test
+Exec=zed
+Icon=zed
+EOF
+printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=' \
+  | base64 -d > "${app_dir}/share/icons/hicolor/1x1/apps/zed.png"
+
+# GLib 的 PCRE 是间接依赖；zlib 则仅由包内共享库使用。
+cat > "${work_dir}/library.c" <<'EOF'
+extern const char *zlibVersion(void);
+const char *fixture_version(void) { return zlibVersion(); }
+EOF
+"$cc" -shared -fPIC -Wl,-soname,libzed-deb-test.so.1 \
+  "${work_dir}/library.c" -Wl,-l:libz.so.1 -o "${app_dir}/lib/libzed-deb-test.so.1.0"
+ln -s libzed-deb-test.so.1.0 "${app_dir}/lib/libzed-deb-test.so.1"
+cat > "${work_dir}/editor.c" <<'EOF'
+#include <glib.h>
+#include <stdio.h>
+extern const char *fixture_version(void);
+int main(void) {
+    if (g_get_monotonic_time() <= 0 || fixture_version()[0] == '\0') return 1;
+    puts("editor-ok");
+    return 0;
+}
+EOF
+read -r -a glib_flags <<< "$(pkg-config --cflags --libs glib-2.0)"
+"$cc" "${work_dir}/editor.c" "${glib_flags[@]}" -L"${app_dir}/lib" \
+  -Wl,-l:libzed-deb-test.so.1 -Wl,--disable-new-dtags '-Wl,-rpath,$ORIGIN/../lib' \
+  -o "${app_dir}/libexec/zed-editor"
+printf '#include <stdio.h>\nint main(void) { puts("cli-ok"); return 0; }\n' \
+  | "$cc" -x c - -o "${app_dir}/bin/zed"
+
+"${repo_root}/script/bundle-linux-deb" --app-dir "$app_dir" --output "$output_dir"
+debs=("${output_dir}/"*.deb)
+deb="${debs[0]}"
+depends="$(dpkg-deb -f "$deb" Depends)"
+[[ "$depends" != *libpcre* && "$depends" != *libzed-deb-test* ]]
+grep -Eq '(^|, )zlib1g \(>= [^)]+\)(,|$)' <<< "$depends"
+grep -Eq 'libglib2[.]0-0 \(>= ([^)]+)\) \| libglib2[.]0-0t64 \(>= \1\)' <<< "$depends"
+grep -Eq '(^|, )libc6 \(>= [^)]+\)(,|$)' <<< "$depends"
+dpkg-deb -x "$deb" "${work_dir}/unpacked"
+[[ "$("${work_dir}/unpacked/usr/bin/zed")" == cli-ok ]]
+[[ "$("${work_dir}/unpacked/usr/lib/zed/libexec/zed-editor")" == editor-ok ]]
+printf 'PASS: versioned system dependencies, private library imports, runnable package\n'
+
+# 同名库在系统中也存在时，应优先使用包内库的元数据。
+cp -L "$("$cc" -print-file-name=libz.so.1)" "${app_dir}/lib/libz.so.1"
+"${repo_root}/script/bundle-linux-deb" --app-dir "$app_dir" --output "${work_dir}/bundled-zlib"
+bundled_debs=("${work_dir}/bundled-zlib/"*.deb)
+bundled_depends="$(dpkg-deb -f "${bundled_debs[0]}" Depends)"
+[[ "$bundled_depends" != *zlib1g* && "$bundled_depends" != *zed-zh-cn* ]]
+dpkg-deb -x "${bundled_debs[0]}" "${work_dir}/bundled-unpacked"
+[[ "$("${work_dir}/bundled-unpacked/usr/lib/zed/libexec/zed-editor")" == editor-ok ]]
+rm "${app_dir}/lib/libz.so.1"
+printf 'PASS: bundled libraries take precedence over system package metadata\n'
+
+archive_dir="${work_dir}/archive"
+mkdir "$archive_dir"
+tar -czf "${archive_dir}/zed-linux-$(uname -m).tar.gz" -C "$(dirname "$app_dir")" zed.app
+"${repo_root}/script/bundle-linux-deb" --output "$archive_dir"
+archive_debs=("${archive_dir}/"*.deb)
+[[ "$(dpkg-deb -f "${archive_debs[0]}" Depends)" == "$depends" ]]
+printf 'PASS: tar.gz input preserves dependencies\n'
+
+# 缺少必需库时失败，并保留输出目录中已有的可用安装包。
+cp "$deb" "${work_dir}/good.deb"
+mv "${app_dir}/lib/libzed-deb-test.so.1.0" "${work_dir}/missing-library"
+if "${repo_root}/script/bundle-linux-deb" --app-dir "$app_dir" --output "$output_dir" \
+  > "${work_dir}/missing.log" 2>&1; then
+  echo 'FAIL: accepted a missing shared library' >&2
+  exit 1
+fi
+cmp "$deb" "${work_dir}/good.deb"
+printf 'PASS: missing library rejected without replacing the existing package\n'
+
+# 库文件可找到但没有 Debian 依赖元数据时，同样应拒绝打包。
+rm "${app_dir}/lib/libzed-deb-test.so.1"
+mkdir "${work_dir}/external"
+mv "${work_dir}/missing-library" "${work_dir}/external/libzed-deb-test.so.1"
+"$cc" "${work_dir}/editor.c" "${glib_flags[@]}" -L"${work_dir}/external" \
+  -Wl,-l:libzed-deb-test.so.1 -Wl,-rpath,"${work_dir}/external" \
+  -o "${app_dir}/libexec/zed-editor"
+if "${repo_root}/script/bundle-linux-deb" --app-dir "$app_dir" --output "$output_dir" \
+  > "${work_dir}/metadata.log" 2>&1; then
+  echo 'FAIL: accepted a system library without package metadata' >&2
+  exit 1
+fi
+cmp "$deb" "${work_dir}/good.deb"
+printf 'PASS: missing dependency metadata rejected\n'
+
+cp "${app_dir}/bin/zed" "${app_dir}/libexec/zed-editor"
+"${repo_root}/script/bundle-linux-deb" --app-dir "$app_dir" --output "${work_dir}/empty-libs"
+empty_debs=("${work_dir}/empty-libs/"*.deb)
+empty_depends="$(dpkg-deb -f "${empty_debs[0]}" Depends)"
+[[ "$empty_depends" == 'libc6 (>= '* && "$empty_depends" != *libglib* ]]
+printf 'PASS: empty private-library directory\n'
