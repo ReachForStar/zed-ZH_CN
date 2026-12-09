@@ -3,7 +3,7 @@ title: fork 发布 release 的流程与版本号策略
 type: concept
 tags: [release, tag, workflow, fork, versioning]
 created: 2026-09-26
-updated: 2026-11-29
+updated: 2026-12-09
 status: active
 ---
 
@@ -15,7 +15,7 @@ status: active
 
 ## 要点
 
-- **触发方式**：推送 `v*` 标签（或 workflow_dispatch 手动触发）。release job 依赖 `bundle_linux_x86_64` / `bundle_windows_x86_64` / `bundle_macos_aarch64` 三个构建 job（单 job 超时 360 分钟），产物由 `softprops/action-gh-release@v2` 上传，`make_latest: true`。
+- **触发方式**：推送 `v*` 标签（或 workflow_dispatch 手动触发）。release job 依赖 `bundle_linux_x86_64` / `bundle_windows_x86_64` / `bundle_macos_aarch64` 三个构建 job 与 `validate_linux_deb` 安装验证 job（单 job 超时 360 分钟），产物由 `softprops/action-gh-release@v2` 上传，`make_latest: true`。
 - **版本号来源**：`script/get-crate-version zed` 读 `crates/zed/Cargo.toml` 的 `version`，用于 Release 标题 `Zed {version} (汉化版)` 与发布说明头部"基于 Zed v{version}"；tag 触发时标签名即 `v{...}`。改版本需同步 `Cargo.lock` 中 `name = "zed"` 条目，否则 lock 不一致。
 - **发布通道**：仓库内 `crates/zed/RELEASE_CHANNEL` 当前提交值为 `stable`（此前长期为 `dev` 以便本地开发共存）；各 bundle job 检出后仍统一覆盖为 `stable` 再构建，无需修改仓库文件。
 - **版本号策略（2026-10-30 决策，取代 2026-09-26 的「取上游已发布 stable 版本」）**：版本号由发布者指定（`python3 scripts/sync-upstream-version.py --version X.Y.Z`，同时写入本仓库 `crates/zed/Cargo.toml` 与 `Cargo.lock` 的 `zed` 条目），`release.yml` 的 `verify_version` job 在构建前三重校验：
@@ -37,7 +37,7 @@ status: active
 - **发布通道仓库地址有两处字面量**：`crates/auto_update/src/auto_update.rs` 的 `GITHUB_RELEASE_REPO`（检查更新、取 Release 正文与更新说明链接）与 `crates/zed/src/zed.rs` 关于页的 `ZH_CN_REPO_URL`（GPL-3.0 §5 署名链接）。两处都必须是同一仓库，改名时一起改；旧名 `MindFlowLab/zed-ZH_CN` 目前只靠 GitHub 301 重定向可用。
 - **标签**：直接在 main 提交上打标签，不单独建 release 分支。早期用轻量标签（`git tag vX.Y.Z`，v1.24.2 及更早），v1.27.0 起改用附注标签（`git tag -a vX.Y.Z -m "Zed 汉化版 vX.Y.Z" <sha>`）以便在 `git tag -n` 里看到版本说明；两种形式 workflow 都按标签名解析版本。
 - **三平台安装包（2026-10-30 起）**：Linux 产出 `zed-zh-cn_<版本>_amd64.deb`（`script/bundle-linux-deb`，另附 `zed-linux-x86_64.tar.gz`）、Windows 产出 `Zed-x86_64.exe`（Inno Setup 安装器，`script/bundle-windows.ps1`）、macOS 产出 `Zed-aarch64.dmg`（`script/bundle-mac`）；三平台另附 `zed-remote-server-*` 包。
-- **deb 打包要点**：包名 `zed-zh-cn` 并 `Conflicts`/`Replaces` `zed`，装到 `/usr/lib/zed`、软链 `/usr/bin/zed`、桌面项与 hicolor 图标放 `/usr/share`；`share/` 不重复装进 `/usr/lib/zed`。运行时 `Depends` 由 `ldd` 实测推导：跳过包内自带同名库，其余映射到 `dpkg -S` 的包名，并对 Ubuntu 24.04 的 t64 改名（`libasound2`、`libglib2.0-0`、`libblkid1`、`libmount1`、`libselinux1`）写「原名 | t64名」备选，使同一份 `.deb` 同时可装 22.04 与 24.04。
+- **deb 打包要点**：包名 `zed-zh-cn` 并 `Conflicts`/`Replaces` `zed`，装到 `/usr/lib/zed`、软链 `/usr/bin/zed`、桌面项与 hicolor 图标放 `/usr/share`；`share/` 不重复装进 `/usr/lib/zed`。运行时 `Depends` 由 `dpkg-shlibdeps` 按 ELF 符号生成，自动带最低版本约束；`dpkg-gensymbols` 为包内共享库生成临时 symbols（`-x` 排除自依赖），避免把包内已提供的库再声明成宿主依赖。Ubuntu 24.04 的 t64 改名（`libasound2`、`libglib2.0-0`、`libblkid1`、`libmount1`、`libselinux1`）写「原名 | t64名」备选，使同一份 `.deb` 同时可装 22.04、24.04 与 26.04。打包前运行 `tests/test-bundle-linux-deb`，打包后在 Ubuntu 22.04/24.04/26.04 Docker 容器实际安装并执行 `zed --version`（`validate_linux_deb`；容器内为 root，需 `ZED_ALLOW_ROOT=true`）。已发布的 v1.31.0 deb 仍带 `libpcre3`，修复随下个版本生效，详见 [DEB libpcre3 误依赖](../queries/deb-libpcre3-dependency.md)。
 - **Linux 包内的 `libstdc++.so.6` 是有害的（PR #1 提议移除）**：上游 `7b6be29669`（PR #57132）为 Ubuntu 20.04 加进包，但上游构建同在 `ubuntu-2204`，二进制实际要求 glibc 2.35 + `GLIBCXX_3.4.30`，20.04 根本跑不起来；包内旧副本却经 `DT_RPATH $ORIGIN/../lib` 抢先，连宿主 `dlopen` 的 GPU 驱动依赖也被拦（实测复现）。fork PR #1 已合并（合并提交 `4a55e434ba`），`find_libs` 的 `grep -v` 从此不再包含 `libstdc++.so`。审查结论见 [Linux 包内 libstdc++ 抢占宿主 GPU 驱动](../queries/bundle-linux-libstdcxx-shadowing.md)。
 - **验证流水线**：`release.yml` 的 `workflow_dispatch` 带 `dry_run` 布尔输入，为真时只构建三平台安装包、跳过创建 Release，用于不打标签验证打包链路。
 - **许可证门禁会拦 AGPL**：三平台打包前都会跑 `cargo about generate --fail -c script/licenses/zed-licenses.toml`，`script/licenses/zed-licenses.toml` 的 `accepted` 列表明确不允许 AGPL。fork 的 `office_preview` 依赖 `pdf-render`，其预发布约束 `"1.0.0-beta.17"` 允许解析到 1.3.x，而 `pdf-render 1.3.1` 经 `pdf-interpret` 拉入 `pdf-render-types 1.0.0`（`AGPL-3.0-only OR 商业许可`），导致三个平台同时失败。改为 `pdf-render = "=1.3.0"` 锁定（`cargo update -p pdf-render --precise 1.3.0`，同时把 `pdf-interpret`/`pdf-syntax` 落回 0.6.2、移除 `pdf-render-types`）。改动依赖后本地先跑同一条 `cargo about generate --fail` 再打标签。

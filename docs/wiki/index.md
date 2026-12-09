@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-12-01
+updated: 2026-12-09
 ---
 
 # Wiki 索引
@@ -24,6 +24,12 @@ updated: 2026-12-01
 
 ## 决策 decisions
 
+- [DEB 运行时依赖改用 dpkg-shlibdeps](decisions/deb-runtime-deps-dpkg-shlibdeps.md) — ldd 递归依赖把构建机 GLib 的 libpcre3 写进安装契约；改用 dpkg-shlibdeps + 临时本地 symbols，保留最低版本与 t64 备选，发布前在 22.04/24.04/26.04 容器安装验证
+
+## 规格 specs
+
+- [修复 DEB 运行时依赖生成（libpcre3 误依赖）](specs/deb-runtime-deps.md) — 问题陈述、成功与失败边界、决策链接、Docker 三版本验证方式
+
 ## 查询沉淀 queries
 
 - [msvc_spectre_libs 构建失败：缺 Spectre 缓解库](queries/msvc-spectre-libs-build-failure.md) — pet 硬编码 error feature + cc 选最新工具集缺 spectre 库，装 14.51 Spectre 组件解决
@@ -44,3 +50,4 @@ updated: 2026-12-01
 - [新建智能体会话慢](queries/slow-new-agent-session.md) — ACP registry 智能体二进制首次下发（opencode-v2 2.2.6，258 MB，约 97 秒）是主因；目录路径被当文件读取的 2979 条错误已修（`resolve_location` 先查路径类型，附 `FakeFs::read_call_count` 回归测试）
 - [2026-11-29 合并 upstream/main（1.32 开发线，28 提交）](queries/upstream-merge-2026-11-29.md) — 唯一冲突在 `search/project_search.rs`：取上游 `set_offset_content` 与常量调用语义，占位符保留 `t!` 不恢复常量；版本保持 1.31.0；`check-upstream-added` 的 8 个缺失文件全为 `t!` 替换与 `use` 合并；check/clippy/fmt 与受影响 crate 测试通过，并记录 Postgres、宿主 bashrc、`libX11-xcb`、残留 grammar 四类环境失败
 - [审查近十次提交（HEAD~10..HEAD，2026-12-03）](queries/review-last-10-commits-2026-12-03.md) — ocr 审查 56 受审文件得 13 发现（1 high、6 medium、6 low），全部出自上游合并带入提交，fork 自有 `/reload` 代码零发现；核实 docker `build_command` 的 `ensure!(port_forward.is_none())` high 为误报（docker `tcp_proxy_commands` 恒返回 `Some`，`dap_store` 代理分支提前返回）、`tcp.rs` stdio 重定向为有意设计；已修 4 项（vim 测试断言、dev_container 测试 `vars_os`、docker 上传遍历、tcp 启动输入上限），其余经核实为误报/有意设计/理论边界
+- [DEB 运行时依赖带上 libpcre3：Ubuntu 26.04 安装失败](queries/deb-libpcre3-dependency.md) — `ldd` 递归依赖把构建机 GLib 的 libpcre3 写进 `Depends`；改用 `dpkg-shlibdeps` + 临时本地 symbols，重打 v1.31.0 载荷后无 libpcre3、保留最低版本与 t64 备选；22.04/24.04/26.04 容器安装与 `zed --version` 均通过，原包在 26.04 复现失败
