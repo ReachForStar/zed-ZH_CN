@@ -3,7 +3,7 @@ title: 汉化 fork 同步 upstream 的合并模式与特性保留清单
 type: concept
 tags: [fork, upstream, merge, i18n, workflow]
 created: 2026-09-26
-updated: 2026-12-03
+updated: 2026-12-09
 status: active
 ---
 
@@ -49,6 +49,9 @@ status: active
 - **本机 GCC 11 编 webrtc-sys 需 `-fpermissive`**：新 livekit rev 强制重编 C++ 源码，`virtual const Network* Network() const` 报 `changes meaning` 错误；用 `CXXFLAGS=-fpermissive` 构建（不要改仓库文件）。
 - **测试链接缺 `libX11-xcb.so`**：系统只装了 `libX11-xcb.so.1`，`cargo test` 链接 `scap` 时 `-lX11-xcb` 失败；用 `tmp/libshim/libX11-xcb.so → /usr/lib/x86_64-linux-gnu/libX11-xcb.so.1` 加 `LIBRARY_PATH` 即可，不需要改动仓库或安装系统包。
 - **上游新增测试与 fork 特性语义分歧 → 合并后测试失败**：二次合并带入的上游 `agent_servers` 测试（`test_load_session_replays_notifications_sent_before_response`、`v2_compaction_sdk_chunks_snapshots_and_historical_targeting`）期望上下文压缩完成后旧条目仍在，而 fork 的 `drop_compacted_entries`（内存回收特性）在 `Completed` 时丢弃被压缩区间，两者直接冲突。判定方法：回退到合并前 HEAD 复现同样失败 → 非本次合并引入；再 `git merge-base --is-ancestor <测试提交> <上次合并结果>` 定位带入轮次。此类失败不阻塞合并，但每次合并后跑 `cargo test -p agent_servers` 可见。
+- **上游把 GPUI 外置到独立仓库**：`2b464f8cac` 删除 `crates/gpui*` 等 415 个文件，workspace 的 `gpui`/`gpui_macros`/`gpui_platform` 等改为 `https://github.com/zed-industries/gpui` 的固定 rev。fork 的 gpui 源码无本地化改动；唯一 GPUI 侧修补（`gpui_windows/build.rs` 的 `where.exe` 多路径处理）随文件删除失效，新仓库的 `gpui_d3d11/build.rs` 已重写，合并时不要恢复源码目录。
+- **上游过滤 markdown source anchor**：`76de8c1660` 给 `RenderedLine` 加 `is_source_anchor` 并在 `visible_lines()` 过滤，复制文本不再带占位 U+200B；fork 的 KaTeX 文本断言要按上游语义改为无 ZWSP，避免把 fork 内部占位当成契约。
+- **上游原生通知重构**：`notify_with_sound` 去掉 `IconName` 参数，新增 `notify_for_action` 与 `ToolAuthorizationReceived`/`ElicitationResponded` 事件分支；冲突处取上游结构，文案保留 `t!`，删除被移除的 `agent_notification.rs` 与死键。
 - **上游把函数下沉到新 crate 模块 × fork 侧旧定义**：`open_output` / `show_error_toast` 从 `git_ui::git_panel` 移到 `git_ui_core::notifications`。自动合并会同时留下 fork 的旧函数与上游的 `pub(crate) use ...`，报 `E0255 名称重复定义`；解法是删掉旧函数与之配套的测试，只保留 `pub(crate) use` 重导出。
 - **上游换掉构造函数但 fork 汉化版仍在用**：连接通话挂断确认，上游改成 `window.prompt(PromptLevel::Warning, "...", None, &["Close window and hang up"], cx)`，fork 汉化版仍是 `PromptButton::new(t!(...))`。冲突解决取 fork 文案时，`gpui::{...}` 导入里必须仍有 `PromptButton`，否则 `E0433`。
 - **tooltip / 回调是 `Fn` 不是 `FnOnce`**：把上游写死的 `&'static str` 换成 `t!` 后，`Cow`/`SharedString` 被 `move` 进回调时只有第一次调用能取走，`Disclosure::tooltip`、`PopoverMenu` 等多次调用的闭包里要 `label.clone()`。
