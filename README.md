@@ -151,10 +151,11 @@ crates/zed_i18n/locales/
 
 ## 贡献者
 
-本仓库的贡献者按**本仓库自有提交**统计（`main` 减去 `upstream/main`，身份经 `.mailmap` 归并），完整列表见 [CONTRIBUTORS.md](./CONTRIBUTORS.md)。GitHub 仓库页的 Contributors 面板按默认分支全部历史统计，fork 会带上全部上游作者，不作为本仓口径。
+本仓库的提交贡献者按**本仓库自有提交**统计（`main` 减去 `upstream/main`，身份经 `.mailmap` 归并），另列问题报告与修复建议贡献者，完整列表见 [CONTRIBUTORS.md](./CONTRIBUTORS.md)。GitHub 仓库页的 Contributors 面板按默认分支全部历史统计，fork 会带上全部上游作者，不作为本仓口径。
 
 - **ReachForStar**（主要维护者）：简体中文汉化、发布流程与三平台安装包、上游同步。历史身份 `摘星`、`xyx1926885268` 已归并。
 - **red_blackTree**（贡献者）：`script/bundle-linux` 不再打包 `libstdc++`，修复宿主 Mesa 驱动被包内旧副本拦下导致 `No GPU adapters found`、窗口打不开的问题（[#1](https://github.com/ReachForStar/zed-ZH_CN/pull/1)）。
+- **Azusa-mikan（林梓橙）**（问题报告与修复建议）：issue #6 定位 `libpcre3` 来自构建机 GLib 的间接依赖，提出用 `dpkg-shlibdeps` 生成运行时依赖并提交参考实现（[#6](https://github.com/ReachForStar/zed-ZH_CN/issues/6)、[#7](https://github.com/ReachForStar/zed-ZH_CN/pull/7)）。
 
 统计命令：`git shortlog -sne main --not upstream/main`。
 
