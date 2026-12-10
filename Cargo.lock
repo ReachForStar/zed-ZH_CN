@@ -516,7 +516,6 @@ dependencies = [
  "context_server",
  "db",
  "editor",
- "eval_utils",
  "extension",
  "extension_host",
  "feature_flags",
@@ -529,7 +528,6 @@ dependencies = [
  "git_ui",
  "git_ui_core",
  "gpui",
- "gpui_tokio",
  "heapless",
  "html_to_markdown",
  "http_client",
@@ -541,8 +539,6 @@ dependencies = [
  "language",
  "language_model",
  "language_model_selector",
- "language_models",
- "languages",
  "log",
  "lru 0.16.4",
  "lsp",
@@ -560,11 +556,9 @@ dependencies = [
  "project",
  "prompt_store",
  "proto",
- "rand 0.9.4",
  "release_channel",
  "remote",
  "remote_connection",
- "reqwest_client",
  "rope",
  "sandbox",
  "schemars 1.0.4",
@@ -575,7 +569,6 @@ dependencies = [
  "serde_json_lenient",
  "settings",
  "shlex 2.0.1",
- "streaming_diff",
  "task",
  "telemetry",
  "tempfile",
@@ -3003,9 +2996,9 @@ checksum = "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527"
 
 [[package]]
 name = "chacha20"
-version = "0.10.1"
+version = "0.10.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d524456ba66e72eb8b115ff89e01e497f8e6d11d78b70b1aa13c0fbd97540a81"
+checksum = "65c35e4b699c7e15ccbe7ee35c005e4fc0a278d22238a2857e6ce2dadeda1b06"
 dependencies = [
  "cfg-if",
  "cpufeatures 0.3.0",
@@ -5132,7 +5125,6 @@ dependencies = [
 name = "diagnostics"
 version = "0.1.0"
 dependencies = [
- "agent_settings",
  "anyhow",
  "collections",
  "ctor",
@@ -6113,7 +6105,6 @@ dependencies = [
  "managed_resources",
  "paths",
  "project",
- "prompt_store",
  "release_channel",
  "reqwest_client",
  "serde",
@@ -15106,18 +15097,14 @@ version = "0.1.0"
 dependencies = [
  "agent_skills",
  "anyhow",
- "assets",
  "chrono",
  "collections",
  "db",
  "fs",
  "futures 0.3.34",
  "gpui",
- "handlebars 4.5.0",
  "heed",
- "language",
  "log",
- "parking_lot",
  "paths",
  "serde",
  "serde_json",
@@ -18522,7 +18509,6 @@ dependencies = [
  "criterion",
  "ordered-float 5.5.0",
  "rand 0.9.4",
- "rope",
  "util",
 ]
 
@@ -19273,6 +19259,7 @@ dependencies = [
 name = "terminal_view"
 version = "0.1.0"
 dependencies = [
+ "agent_settings",
  "anyhow",
  "async-recursion",
  "breadcrumbs",
@@ -23908,7 +23895,6 @@ dependencies = [
  "project_bookmarks",
  "project_panel",
  "project_symbols",
- "prompt_store",
  "proto",
  "rayon",
  "recent_projects",

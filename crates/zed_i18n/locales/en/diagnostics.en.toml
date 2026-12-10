@@ -28,7 +28,6 @@ no_errors_in = "No errors in"
 exclude_warnings = "Exclude Warnings"
 include_warnings = "Include Warnings"
 buffer_search = "Buffer Search"
-inline_assist = "Inline Assist"
 stop_update = "Stop Diagnostics Update"
 refresh = "Refresh Diagnostics"
 

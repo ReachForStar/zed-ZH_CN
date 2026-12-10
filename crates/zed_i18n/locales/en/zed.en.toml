@@ -90,7 +90,6 @@ backup_and_update = "Backup and Update"
 
 [zed.quick_action_bar]
 buffer_search = "Buffer Search"
-inline_assist = "Inline Assist"
 code_actions = "Code Actions"
 no_code_actions_available = "No Code Actions Available"
 selection_controls = "Selection Controls"

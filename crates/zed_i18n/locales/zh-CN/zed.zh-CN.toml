@@ -90,7 +90,6 @@ backup_and_update = "备份并更新"
 
 [zed.quick_action_bar]
 buffer_search = "缓冲区搜索"
-inline_assist = "行内助手"
 code_actions = "代码操作"
 no_code_actions_available = "没有可用的代码操作"
 selection_controls = "选择控制项"

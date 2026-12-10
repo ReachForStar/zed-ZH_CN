@@ -650,7 +650,3 @@ subagent_idle = "子智能体空闲；结果未知"
 
 [agent_ui.session_notice]
 dismiss_notice = "关闭通知"
-
-[agent_ui.inline_assistant]
-configure = "配置"
-cancel = "取消"

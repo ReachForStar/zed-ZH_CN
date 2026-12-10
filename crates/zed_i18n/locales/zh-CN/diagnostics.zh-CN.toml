@@ -28,7 +28,6 @@ no_errors_in = "以下文件无错误："
 exclude_warnings = "排除警告"
 include_warnings = "包含警告"
 buffer_search = "缓冲区搜索"
-inline_assist = "内联辅助"
 stop_update = "停止诊断更新"
 refresh = "刷新诊断"
 

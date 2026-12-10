@@ -650,7 +650,3 @@ subagent_idle = "Subagent idle; outcome unknown"
 
 [agent_ui.session_notice]
 dismiss_notice = "Dismiss Notice"
-
-[agent_ui.inline_assistant]
-configure = "Configure"
-cancel = "Cancel"
