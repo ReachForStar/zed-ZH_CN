@@ -18,7 +18,7 @@ updated: 2026-12-10
 
 - [汉化 fork 同步 upstream 的合并模式与特性保留清单](concepts/fork-upstream-sync.md) — fetch 走 HTTPS、diff 判读陷阱、i18n×上游重构冲突解法、内部状态模型重构×fork 特性读旧字段、文案随模块迁移、上游新增测试×fork 特性语义分歧、PR 只开在 fork（上游 remote 无 push）、main 禁强推/禁删除且允许直推、特性保留清单
 - [汉化口径与批量替换工作流](concepts/i18n-localization-workflow.md) — 汉化/不汉化口径、mkplan+apply 批量流程、t! 返回类型适配、全量 clippy 门禁、未覆盖项
-- [fork 发布 release 的流程与版本号策略](concepts/fork-release-publishing.md) — v* 标签触发 release.yml、版本号由发布者指定且不落后上游正式版（`scripts/sync-upstream-version.py` + CI 三重校验）、三平台安装包（deb/exe/dmg）与 deb 打包要点、许可证门禁拦 AGPL（`pdf-render` 锁 1.3.0）、`verify_version` 需 runner token 避免 GitHub API 限流、本地 Ubuntu 构建 Linux 安装包的可复现步骤（CRLF 脚本、版本化 clang/lld、CXX 强制传递、缺 dev 库软链），含 v1.27.0/v1.29.0/v1.29.1/v1.31.0 发版记录、版本号超前时应用内更新说明以自建 GitHub Release 正文兜底、维护口径（汉化与打包之外尽量修 bug、官方已修复随合并同步、安装包随下个版本发布）、仓库功能开关（Issues/Wiki/Discussions）与开启方式、中文议题表单与 Discussions 分类配置、Wiki 首页创建限制、仓库角色与本仓贡献者口径（`.mailmap` + `CONTRIBUTORS.md`、`main --not upstream/main` 统计）
+- [fork 发布 release 的流程与版本号策略](concepts/fork-release-publishing.md) — v* 标签触发 release.yml、版本号由发布者指定且不落后上游正式版（`scripts/sync-upstream-version.py` + CI 三重校验）、三平台安装包（deb/exe/dmg）与 deb 打包要点、许可证门禁拦 AGPL（`pdf-render` 锁 1.3.0）、`verify_version` 需 runner token 避免 GitHub API 限流、deb 依赖测试夹具编译器不跟随 job 级 CC（clang-18 安装时机）、本地 Ubuntu 构建 Linux 安装包的可复现步骤（CRLF 脚本、版本化 clang/lld、CXX 强制传递、缺 dev 库软链），含 v1.27.0/v1.29.0/v1.29.1/v1.31.0/v1.32.0 发版记录、版本号超前时应用内更新说明以自建 GitHub Release 正文兜底、维护口径（汉化与打包之外尽量修 bug、官方已修复随合并同步、安装包随下个版本发布）、仓库功能开关（Issues/Wiki/Discussions）与开启方式、中文议题表单与 Discussions 分类配置、Wiki 首页创建限制、仓库角色与本仓贡献者口径（`.mailmap` + `CONTRIBUTORS.md`、`main --not upstream/main` 统计）
 
 ## 源总结 sources
 
@@ -31,6 +31,7 @@ updated: 2026-12-10
 - [修复 DEB 运行时依赖生成（libpcre3 误依赖）](specs/deb-runtime-deps.md) — 问题陈述、成功与失败边界、决策链接、Docker 三版本验证方式
 - [合并 upstream/main（2026-12-09，193 提交）](specs/upstream-merge-2026-12-09.md) — GPUI 外置、版本号保持 1.31.0、冲突消解与汉化补齐的验收标准与验证方式
 - [合并 upstream/main（2026-12-10，7 提交）](specs/upstream-merge-2026-12-10.md) — 移除 Inline Assistant、清理死键、版本保持 1.31.0 与补充验证（Postgres/remote_server/Actions/GUI）
+- [发布 v1.32.0（版本号与上游最新正式 release 一致）](specs/release-v1.32.0.md) — 版本号取上游 stable 最新 release、发布前需用户确认、标签/清单/Release 三者一致与三平台产物验收
 
 ## 查询沉淀 queries
 
