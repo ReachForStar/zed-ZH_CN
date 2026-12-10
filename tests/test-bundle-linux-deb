@@ -8,7 +8,9 @@ work_dir="$(mktemp -d "${repo_root}/tmp/deb-test.XXXXXX")"
 trap 'rm -rf "$work_dir"' EXIT
 app_dir="${work_dir}/input with spaces/zed.app"
 output_dir="${work_dir}/output"
-cc="${CC:-cc}"
+# 不用 job 级 CC：workflow 把 CC 设为 clang-18（供 webrtc-sys），而 clang-18 在打包前才安装，
+# 依赖本测试提前失败。夹具编译器与产品构建无关，固定用宿主 cc。
+cc="${DEB_TEST_CC:-cc}"
 mkdir -p "${app_dir}/bin" "${app_dir}/libexec" "${app_dir}/lib" \
   "${app_dir}/share/applications" "${app_dir}/share/icons/hicolor/1x1/apps"
 printf 'SPDX-License-Identifier: GPL-3.0-or-later\n' > "${app_dir}/licenses.md"
