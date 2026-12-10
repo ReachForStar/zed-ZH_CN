@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 # Wiki 索引
@@ -30,6 +30,7 @@ updated: 2026-12-09
 
 - [修复 DEB 运行时依赖生成（libpcre3 误依赖）](specs/deb-runtime-deps.md) — 问题陈述、成功与失败边界、决策链接、Docker 三版本验证方式
 - [合并 upstream/main（2026-12-09，193 提交）](specs/upstream-merge-2026-12-09.md) — GPUI 外置、版本号保持 1.31.0、冲突消解与汉化补齐的验收标准与验证方式
+- [合并 upstream/main（2026-12-10，7 提交）](specs/upstream-merge-2026-12-10.md) — 移除 Inline Assistant、清理死键、版本保持 1.31.0 与补充验证（Postgres/remote_server/Actions/GUI）
 
 ## 查询沉淀 queries
 
@@ -53,3 +54,4 @@ updated: 2026-12-09
 - [审查近十次提交（HEAD~10..HEAD，2026-12-03）](queries/review-last-10-commits-2026-12-03.md) — ocr 审查 56 受审文件得 13 发现（1 high、6 medium、6 low），全部出自上游合并带入提交，fork 自有 `/reload` 代码零发现；核实 docker `build_command` 的 `ensure!(port_forward.is_none())` high 为误报（docker `tcp_proxy_commands` 恒返回 `Some`，`dap_store` 代理分支提前返回）、`tcp.rs` stdio 重定向为有意设计；已修 4 项（vim 测试断言、dev_container 测试 `vars_os`、docker 上传遍历、tcp 启动输入上限），其余经核实为误报/有意设计/理论边界
 - [DEB 运行时依赖带上 libpcre3：Ubuntu 26.04 安装失败](queries/deb-libpcre3-dependency.md) — `ldd` 递归依赖把构建机 GLib 的 libpcre3 写进 `Depends`；改用 `dpkg-shlibdeps` + 临时本地 symbols，重打 v1.31.0 载荷后无 libpcre3、保留最低版本与 t64 备选；22.04/24.04/26.04 容器安装与 `zed --version` 均通过，原包在 26.04 复现失败
 - [2026-12-09 合并 upstream/main（193 提交）：GPUI 外置与汉化补齐](queries/upstream-merge-2026-12-09.md) — 上游 `9fa23a0cf0..4541b987df` 193 提交、843 文件；接受 GPUI 外置（`crates/gpui*` 删除，git rev 72729192）、33 个冲突路径的保留/取舍、新增 16 键与删除 2 个死键、5419 项测试通过；记录 markdown source anchor 过滤导致 KaTeX 复制断言去掉 ZWSP
+- [2026-12-10 合并 upstream/main（7 提交）：移除内联助手与 CI 修正](queries/upstream-merge-2026-12-10.md) — 上游 `4541b987df..1ca4abb38f` 7 提交、97 文件；Inline Assistant 整体删除并清 6 个死键、版本保持 1.31.0；typos 误报修正；Postgres collab 17 项、remote_server 干净环境 15 项、GUI 窗口启动均通过
