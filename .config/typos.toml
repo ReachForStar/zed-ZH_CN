@@ -13,6 +13,10 @@ extend-exclude = [
     # Contributor names aren't typos.
     ".mailmap",
 
+    # Wiki 与贡献者名单包含提交 hash、账号名与专有名词，误报率高。
+    "docs/wiki/",
+    "CONTRIBUTORS.md",
+
     # File suffixes aren't typos.
     "crates/extension_suggest/src/extension_suggest.rs",
     "crates/theme/src/icon_theme.rs",
@@ -111,3 +115,4 @@ scap = "scap"
 OIF = "OIF"
 writeable = "writeable"
 dbe = "dbe"  # git 提交 hash 片段（如 bc71984dbe）的误报
+AGS = "AGS"  # AMD GPU Services SDK，非 ages 的误报
