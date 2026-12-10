@@ -104,9 +104,9 @@ crates/zed_i18n/locales/
 - **fs_watcher 健康检查**：`check_watch_health` + `watched_paths`，watch 丢失时自动重扫。
 - **Agent / Agent UI**：保留并强化 fork 特性，包括可恢复消息、混淆字符扫描（请求与解析后的路径同时检查）、Markdown 内联图表缓存等。
 - **CI / 发布**：精简 `run_tests.yml` + `release.yml`（三平台未签名包自动发布）；`run_tests` 改为手动触发；`check_style` 增加汉化键完整性检查（`scripts/i18n/check-missing-keys.py`）。三个平台各自输出原生安装包：Linux 为 `.deb`（另附 tar.gz），Windows 为 `.exe` 安装器，macOS 为 `.dmg`。
-- **版本号**：由发布者指定，同时写入 `crates/zed/Cargo.toml` 与 `Cargo.lock`（工具：`scripts/sync-upstream-version.py`；当前 `1.31.0`）。`release.yml` 校验版本不落后于上游最新正式 release、`Cargo.toml`/`Cargo.lock` 一致，标签与 `Cargo.toml` 不一致则拒绝发布。
+- **版本号**：由发布者指定，同时写入 `crates/zed/Cargo.toml` 与 `Cargo.lock`（工具：`scripts/sync-upstream-version.py`；当前 `1.32.0`）。`release.yml` 校验版本不落后于上游最新正式 release、`Cargo.toml`/`Cargo.lock` 一致，标签与 `Cargo.toml` 不一致则拒绝发布。
 - **缺陷修复与发布节奏**：本仓库除汉化与打包等问题外，尽量修复提出的 bug（官方已修复的会通过合并进入本仓库）；有新想法也欢迎提出，可行的会尝试接入。所有改动随下一个版本的安装包一同发布。
-- **分支策略**：`main` 为稳定发布分支（当前 `v1.31.0`），功能开发在 `develop` 分支进行并 PR 合并至 `main`。
+- **分支策略**：`main` 为稳定发布分支（当前 `v1.32.0`），功能开发在 `develop` 分支进行并 PR 合并至 `main`。
 
 ## 从源码构建
 
@@ -133,7 +133,7 @@ crates/zed_i18n/locales/
 应用内自动更新只支持 `zed.app` 布局的原地替换，不通过 `dpkg` 写入系统目录：从 deb 包启动时，更新内容会写到 `~/.local/zed.app`，下次从桌面项启动仍是系统里的旧版本，于是每轮检查又下载一次。升级请重新安装对应版本的 `.deb`；不再需要系统副本时执行 `sudo apt remove zed-zh-cn` 清理。
 
 **应用内「查看更新说明」是空白页？**
-汉化版版本号可能超前于上游正式发布线（本仓库当前 `1.31.0`），上游说明接口对这些版本返回空正文。更新说明改为优先取上游正文，为空时取本仓库 GitHub Release 的正文（即 `RELEASE_NOTES.md`），两边都取不到时给出错误提示与浏览器链接。仍空白时可直接打开 [Releases 页面](https://github.com/ReachForStar/zed-ZH_CN/releases/latest) 查看。
+汉化版版本号可能与上游正式发布线不同（本仓库当前 `1.32.0`），上游说明接口对这些版本可能返回空正文。更新说明改为优先取上游正文，为空时取本仓库 GitHub Release 的正文（即 `RELEASE_NOTES.md`），两边都取不到时给出错误提示与浏览器链接。仍空白时可直接打开 [Releases 页面](https://github.com/ReachForStar/zed-ZH_CN/releases/latest) 查看。
 
 **界面里仍有英文？**
 未翻译的 key 会回退为英文原文，这是增量汉化的预期行为。请用 [翻译问题表单](https://github.com/ReachForStar/zed-ZH_CN/issues/new/choose) 反馈，注明界面位置与原文。
