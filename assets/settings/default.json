@@ -2856,6 +2856,12 @@
     //
     // Default: 20000
     "max_buffer_line_length": 20000,
+    // The maximum buffer size in bytes before language server features are disabled for the entire
+    // buffer. Larger buffers are opened as plain text: their language is not detected, so they are
+    // not syntax-highlighted and not registered with language servers. Set to 0 to disable the limit.
+    //
+    // Default: 52428800 (50 MiB)
+    "max_buffer_size": 52428800,
     "notifications": {
       // Timeout in milliseconds for automatically dismissing language server notifications.
       // Set to 0 to disable auto-dismiss.

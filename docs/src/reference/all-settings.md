@@ -2572,6 +2572,7 @@ While other options may be changed at a runtime and should be placed under `sett
     "button": true,
     "request_timeout": 120,
     "max_buffer_line_length": 20000,
+    "max_buffer_size": 52428800,
     "notifications": {
       // Timeout in milliseconds for automatically dismissing language server notifications.
       // Set to 0 to disable auto-dismiss.
@@ -2587,6 +2588,7 @@ While other options may be changed at a runtime and should be placed under `sett
 - `button`: Whether to show the LSP status button in the status bar
 - `request_timeout`: The maximum amount of time to wait for responses from language servers, in seconds. A value of `0` will result in no timeout being applied (causing all LSP responses to wait indefinitely until completed). Default: `120`
 - `max_buffer_line_length`: The maximum line length a buffer may contain before Zed disables all language server features for that entire buffer. If any line exceeds this value, Zed does not open the buffer with language servers or send them buffer-specific requests. Default: `20000`
+- `max_buffer_size`: The maximum buffer size in bytes before Zed disables all language server features for that entire buffer. Buffers larger than this are opened as plain text: their language is not detected, so they are not syntax-highlighted and not registered with language servers. Set to `0` to disable the limit. Default: `52428800` (50 MiB)
 - `notifications`: Notification-related settings.
   - `dismiss_timeout_ms`: Timeout in milliseconds for automatically dismissing language server notifications. Set to 0 to disable auto-dismiss.
 

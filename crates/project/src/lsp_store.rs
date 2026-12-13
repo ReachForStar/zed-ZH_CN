@@ -3181,6 +3181,14 @@ impl LocalLspStore {
             .then_some((longest_line_length, maximum_line_length))
     }
 
+    fn language_server_buffer_size_limit_exceeded(buffer: &Buffer, cx: &App) -> Option<(u64, u64)> {
+        let maximum_size = ProjectSettings::get_global(cx)
+            .global_lsp_settings
+            .max_buffer_size;
+        let buffer_size = buffer.text_snapshot().text_summary().len as u64;
+        (maximum_size > 0 && buffer_size > maximum_size).then_some((buffer_size, maximum_size))
+    }
+
     fn register_buffer_with_language_servers(
         &mut self,
         buffer_handle: &Entity<Buffer>,
@@ -3207,6 +3215,17 @@ impl LocalLspStore {
                 abs_path.display(),
                 longest_line_length,
                 maximum_line_length,
+            );
+            return;
+        }
+        if let Some((buffer_size, maximum_size)) =
+            Self::language_server_buffer_size_limit_exceeded(buffer, cx)
+        {
+            log::debug!(
+                "not registering {} with language servers because its size of {} bytes exceeds the configured limit of {}",
+                abs_path.display(),
+                buffer_size,
+                maximum_size,
             );
             return;
         }
@@ -6076,6 +6095,21 @@ impl LspStore {
         let Some(file) = buffer.file() else {
             return;
         };
+        if let Some((buffer_size, maximum_size)) =
+            LocalLspStore::language_server_buffer_size_limit_exceeded(buffer, cx)
+        {
+            log::debug!(
+                "not detecting the language of {} because its size of {} bytes exceeds the configured limit of {}",
+                file.path().as_unix_str(),
+                buffer_size,
+                maximum_size,
+            );
+            cx.emit(LspStoreEvent::LanguageDetected {
+                buffer: buffer_handle.clone(),
+                new_language: None,
+            });
+            return;
+        }
         let content = buffer.as_rope();
         let modeline_settings = buffer.modeline().map(Arc::as_ref);
 
@@ -14177,7 +14211,10 @@ impl LspStore {
                     Some(language) => language,
                     None => continue,
                 };
-                if LocalLspStore::language_server_line_length_limit_exceeded(buffer, cx).is_some() {
+                if LocalLspStore::language_server_line_length_limit_exceeded(buffer, cx).is_some()
+                    || LocalLspStore::language_server_buffer_size_limit_exceeded(buffer, cx)
+                        .is_some()
+                {
                     continue;
                 }
 

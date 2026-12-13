@@ -4504,6 +4504,7 @@ async fn test_max_buffer_line_length_can_be_overridden(cx: &mut gpui::TestAppCon
             settings.update_user_settings(cx, |settings| {
                 settings.global_lsp_settings = Some(GlobalLspSettingsContent {
                     max_buffer_line_length: Some(20_001),
+                    max_buffer_size: None,
                     ..Default::default()
                 });
             });
@@ -4520,6 +4521,74 @@ async fn test_max_buffer_line_length_can_be_overridden(cx: &mut gpui::TestAppCon
             .as_str(),
         uri!("file:///dir/minified.js")
     );
+}
+
+#[gpui::test]
+async fn test_max_buffer_size_disables_language_and_language_servers(
+    cx: &mut gpui::TestAppContext,
+) {
+    init_test(cx);
+    cx.update(|cx| {
+        SettingsStore::update_global(cx, |settings, cx| {
+            settings.update_user_settings(cx, |settings| {
+                settings.global_lsp_settings = Some(GlobalLspSettingsContent {
+                    max_buffer_size: Some(16),
+                    ..Default::default()
+                });
+            });
+        })
+    });
+
+    let fs = FakeFs::new(cx.executor());
+    fs.insert_tree(
+        path!("/dir"),
+        json!({ "small.js": "x".repeat(8), "big.js": "x".repeat(64) }),
+    )
+    .await;
+
+    let project = Project::test(fs, [path!("/dir").as_ref()], cx).await;
+    let language_registry = project.read_with(cx, |project, _| project.languages().clone());
+    let mut fake_js_servers = language_registry.register_fake_lsp(
+        "JavaScript",
+        FakeLspAdapter {
+            name: "js-lsp",
+            ..Default::default()
+        },
+    );
+    language_registry.add(js_lang());
+
+    // Below the limit: language is detected and the buffer is opened by the language server.
+    let (small_buffer, _handle) = project
+        .update(cx, |project, cx| {
+            project.open_local_buffer_with_lsp(path!("/dir/small.js"), cx)
+        })
+        .await
+        .unwrap();
+    cx.executor().run_until_parked();
+    small_buffer.read_with(cx, |buffer, _| assert!(buffer.language().is_some()));
+    let mut fake_js_server = fake_js_servers.next().await.unwrap();
+    assert_eq!(
+        fake_js_server
+            .receive_notification::<lsp::notification::DidOpenTextDocument>()
+            .await
+            .text_document
+            .uri
+            .as_str(),
+        uri!("file:///dir/small.js")
+    );
+
+    // Above the limit: no language detection (so no syntax parsing) and no language server.
+    let (big_buffer, _handle) = project
+        .update(cx, |project, cx| {
+            project.open_local_buffer_with_lsp(path!("/dir/big.js"), cx)
+        })
+        .await
+        .unwrap();
+    cx.executor().run_until_parked();
+    big_buffer.read_with(cx, |buffer, _| {
+        assert!(buffer.language().is_none());
+    });
+    assert!(fake_js_servers.next().now_or_never().is_none());
 }
 
 #[gpui::test]
