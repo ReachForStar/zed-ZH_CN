@@ -3,7 +3,7 @@ title: 汉化 fork 同步 upstream 的合并模式与特性保留清单
 type: concept
 tags: [fork, upstream, merge, i18n, workflow]
 created: 2026-09-26
-updated: 2026-12-10
+updated: 2026-12-13
 status: active
 ---
 
@@ -73,6 +73,13 @@ status: active
 - **本机跑测试固定 `LC_ALL=C LANG=C`**：`crates/git/src/blame.rs` 以 `"fatal: no such path"` 匹配 git stderr，`LANG=zh_CN.UTF-8` 下 git 输出「致命错误：…」，`test_blame_untracked_path_with_large_contents` 假失败（该用例来自上游 `58be7923cf`，`blame.rs` 与上游一致时属环境问题，不是回归）。
 - **webrtc-sys 预编译包下载不可续传**：`download_webrtc()` 每次先 `remove_dir_all(OUT_DIR/webrtc-<tag>/<triple>)` 再整包下载，中断即留空目录且下次重下。稳定做法：`curl -C - -x <proxy>` 断点续传 zip → 解压到 `target/webrtc-sdk/`（zip 根目录是 `linux-x64-release`）→ 构建时设 `LK_CUSTOM_WEBRTC=<abs>/target/webrtc-sdk/linux-x64-release` 跳过下载；C++ 侧仍需 `CXXFLAGS=-fpermissive`。
 - **确认「本轮是否引入未汉化文案」用计数对比**：对 merge 变动的 rs 文件，统计 `Label::new("…")`、`Tooltip::text("…")`、`SectionHeader("…")`、`.entry("…")`、`Button::new(id, "…")` 等模式里**未包 `t!` 的命中数**，与 `HEAD:<same file>` 比较；只有计数上升才是本轮引入，历史欠账不会被误报成回归。
+
+- **上游把 `TokenUsage` 用量字段包成 `Option<u64>`**：ACP SDK 5.8.0 后 `max_tokens` / `used_tokens` 变为 `Option`，fork 的自动压缩阈值判定（`auto_compact_threshold_reached`）与 token 圆环（`render_token_usage`）直读字段会 E0308/E0599/E0605。合并后先 `rg -n 'used_tokens|max_tokens' crates/acp_thread crates/agent_ui` 逐个改成先解出 `Option`；无窗口时只保留 `TokensUsed` 绝对阈值。
+- **`t!` 结果进 `Fn` 闭包要 `.clone()`**：调试器工具提示把英文换成 `t!` 后，`Cow` 被 `move` 进 tooltip 的 `Fn` 闭包报 E0507，须 `label.clone()`。
+- **自动合并保留一侧 `use` 列表会吞掉上游新增名**：`thread_view.rs` 的 `use crate::completion_provider::{...}` 取了 fork 版本，丢了上游新加的 `pluralize`，报 E0425；合并后对上游改过 `use` 的文件逐个核对新增名字是否在列。
+- **上游重写 Windows 安装/打包脚本 × fork 环境适配补丁**：`zed.iss` 被上游整份精简重写（fork 唯一改动 `RunOnceId` 已被上游新写法包含，取上游），但 `script/bundle-windows.ps1` 必须在新逻辑（`AppxManifest.xml.in` 模板替换、打包到 `appx\Zed.appx`）上重新套 fork 的「动态定位 `makeAppx.exe`」「动态定位 `Launch-VsDevShell`」「下载重试」补丁——上游又把 SDK 路径硬编码回 `10.0.26100.0`。
+- **上游把调试器面板工具栏按窄屏重排**：`debugger_panel.rs` 冲突块是整块布局重写（`<56000`），冲突内 8 处英文写死，做法是整块取上游再按既有 26 个 `debugger_ui.panel.*` 键重新套 `t!`，不要按冲突标记裁剪而丢方法。
+- **上游把安全弹窗加一条 bullet 并扩写文案**：`security_modal` 新增 `Dev containers from starting`、`review_settings` 文案加 `.devcontainer`；取 fork `t!` 结构后补新键并改两侧值。
 
 ## 特性保留清单（每次合并后逐项核对）
 
