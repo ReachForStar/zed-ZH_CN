@@ -25,6 +25,7 @@ updated: 2026-12-10
 ## 决策 decisions
 
 - [DEB 运行时依赖改用 dpkg-shlibdeps](decisions/deb-runtime-deps-dpkg-shlibdeps.md) — ldd 递归依赖把构建机 GLib 的 libpcre3 写进安装契约；改用 dpkg-shlibdeps + 临时本地 symbols，保留最低版本与 t64 备选，发布前在 22.04/24.04/26.04 容器安装验证
+- [大文件模式：超过阈值不检测语言与不启动语言服务器](decisions/large-file-mode.md) — 对比分页只读文档与大文件模式，选择阈值 50 MiB 的纯文本降级，说明内存、验证与后续分页方案
 
 ## 规格 specs
 
@@ -32,6 +33,7 @@ updated: 2026-12-10
 - [合并 upstream/main（2026-12-09，193 提交）](specs/upstream-merge-2026-12-09.md) — GPUI 外置、版本号保持 1.31.0、冲突消解与汉化补齐的验收标准与验证方式
 - [合并 upstream/main（2026-12-10，7 提交）](specs/upstream-merge-2026-12-10.md) — 移除 Inline Assistant、清理死键、版本保持 1.31.0 与补充验证（Postgres/remote_server/Actions/GUI）
 - [合并 upstream/main（2026-12-13，23 提交）](specs/upstream-merge-2026-12-13.md) — Windows 安装器重写、ACP 5.8.0 会话分叉、TokenUsage 改 Option、版本保持 1.32.0 的验收标准与验证方式
+- [大文件内存与卡顿：阈值以上以纯文本打开](specs/large-file-memory.md) — 问题陈述、成功与失败边界、三个检查点与集成测试验证方式，明确分页加载不属于本次验收
 - [发布 v1.32.0（版本号与上游最新正式 release 一致）](specs/release-v1.32.0.md) — 版本号取上游 stable 最新 release、发布前需用户确认、标签/清单/Release 三者一致与三平台产物验收
 
 ## 查询沉淀 queries
@@ -58,3 +60,4 @@ updated: 2026-12-10
 - [2026-12-09 合并 upstream/main（193 提交）：GPUI 外置与汉化补齐](queries/upstream-merge-2026-12-09.md) — 上游 `9fa23a0cf0..4541b987df` 193 提交、843 文件；接受 GPUI 外置（`crates/gpui*` 删除，git rev 72729192）、33 个冲突路径的保留/取舍、新增 16 键与删除 2 个死键、5419 项测试通过；记录 markdown source anchor 过滤导致 KaTeX 复制断言去掉 ZWSP
 - [2026-12-10 合并 upstream/main（7 提交）：移除内联助手与 CI 修正](queries/upstream-merge-2026-12-10.md) — 上游 `4541b987df..1ca4abb38f` 7 提交、97 文件；Inline Assistant 整体删除并清 6 个死键、版本保持 1.31.0；typos 误报修正；Postgres collab 17 项、remote_server 干净环境 15 项、GUI 窗口启动均通过
 - [2026-12-13 合并 upstream/main（23 提交）：Windows 安装器重写、ACP 会话分叉与汉化补齐](queries/upstream-merge-2026-12-13.md) — 上游 `1ca4abb38f..42fb30949a` 23 提交、125 文件；7 处冲突（workflow 取删除、debugger 面板整块取上游重套 `t!`、`.iss` 取上游、`bundle-windows.ps1` 保留动态 SDK 定位）、TokenUsage 改 Option 的编译失败链、2 个新增键与 review 文案改值、版本保持 1.32.0
+- [大文件内存排查：为什么不能按滚动分批加载](queries/large-file-memory.md) — 流式解码已存在但 rope 持全文；6 GiB 硬上限与 10 GB→64 GB 注释；语法树与 LSP 全文同步是倍数来源；新增 `global_lsp_settings.max_buffer_size`（默认 50 MiB）在三处拦截语言检测与 LSP，附未实测 RSS 与分页方案边界
