@@ -206,6 +206,9 @@ impl Render for SecurityModal {
                             )))
                             .child(ListBulletItem::new(t!(
                                 "workspace.security_modal.mcp_server_integrations_from_installing"
+                            )))
+                            .child(ListBulletItem::new(t!(
+                                "workspace.security_modal.dev_containers_from_starting"
                             ))),
                     )
                     .map(|this| {
