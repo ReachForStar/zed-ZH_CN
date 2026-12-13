@@ -6625,23 +6625,27 @@ impl AcpThread {
         let Some(usage) = self.token_usage.as_ref() else {
             return false;
         };
+        let window = usage.max_tokens.filter(|max| *max > 0);
         // Without a known context-window size we can only honor the absolute
         // "tokens used" threshold.
-        if usage.max_tokens == 0 {
+        let Some(window) = window else {
             return match threshold {
                 agent_settings::AutoCompactThreshold::TokensUsed(tokens) => {
-                    usage.used_tokens >= tokens
+                    usage.used_tokens.is_some_and(|used| used >= tokens)
                 }
                 _ => false,
             };
-        }
+        };
+        let Some(used) = usage.used_tokens else {
+            return false;
+        };
         match threshold {
             agent_settings::AutoCompactThreshold::Percentage(fraction) => {
-                usage.used_tokens as f64 >= usage.max_tokens as f64 * fraction
+                used as f64 >= window as f64 * fraction
             }
-            agent_settings::AutoCompactThreshold::TokensUsed(tokens) => usage.used_tokens >= tokens,
+            agent_settings::AutoCompactThreshold::TokensUsed(tokens) => used >= tokens,
             agent_settings::AutoCompactThreshold::TokensRemaining(tokens) => {
-                usage.max_tokens.saturating_sub(usage.used_tokens) <= tokens
+                window.saturating_sub(used) <= tokens
             }
         }
     }
@@ -6676,8 +6680,8 @@ impl AcpThread {
             if was_disarmed {
                 log::info!(
                     "Auto-compact re-armed after usage fell below threshold ({}/{} tokens)",
-                    usage.used_tokens,
-                    usage.max_tokens
+                    usage.used_tokens.unwrap_or_default(),
+                    usage.max_tokens.unwrap_or_default()
                 );
             }
             return;
@@ -6688,8 +6692,8 @@ impl AcpThread {
             log::debug!(
                 "Auto-compact: usage {}/{} crossed threshold but already fired once; \
                  waiting for usage to drop below threshold",
-                usage.used_tokens,
-                usage.max_tokens
+                usage.used_tokens.unwrap_or_default(),
+                usage.max_tokens.unwrap_or_default()
             );
             return;
         }
@@ -6701,8 +6705,8 @@ impl AcpThread {
             log::warn!(
                 "Auto-compact: usage {}/{} reached threshold but the agent advertises no \
                  compact/compress command",
-                usage.used_tokens,
-                usage.max_tokens
+                usage.used_tokens.unwrap_or_default(),
+                usage.max_tokens.unwrap_or_default()
             );
             return;
         };

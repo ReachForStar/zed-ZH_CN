@@ -5917,13 +5917,17 @@ impl AgentPanel {
 
                                 if can_fork_thread {
                                     let agent_panel = agent_panel.clone();
-                                    menu = menu.entry("Fork Thread", None, move |window, cx| {
-                                        agent_panel
-                                            .update(cx, |agent_panel, cx| {
-                                                agent_panel.fork_thread(window, cx)
-                                            })
-                                            .log_err();
-                                    });
+                                    menu = menu.entry(
+                                        t!("agent_ui.agent_panel.fork_thread"),
+                                        None,
+                                        move |window, cx| {
+                                            agent_panel
+                                                .update(cx, |agent_panel, cx| {
+                                                    agent_panel.fork_thread(window, cx)
+                                                })
+                                                .log_err();
+                                        },
+                                    );
                                 }
 
                                 menu = menu.separator();
