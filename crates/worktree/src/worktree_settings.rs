@@ -6,6 +6,9 @@ use util::{
     rel_path::RelPath,
 };
 
+/// 默认单文件上限：512 MiB。超过即拒绝在编辑器打开，避免占满内存。
+const DEFAULT_MAX_FILE_SIZE: u64 = 512 * 1024 * 1024;
+
 #[derive(Clone, PartialEq, Eq, RegisterSetting)]
 pub struct WorktreeSettings {
     /// Whether to prevent this project from being shared in public channels.
@@ -16,6 +19,8 @@ pub struct WorktreeSettings {
     /// determine whether to terminate worktree scanning for a given dir.
     pub parent_dir_scan_inclusions: PathMatcher,
     pub scan_symlinks: ScanSymlinksSetting,
+    /// 单个文件可打开的最大字节数；`0` 表示不限制。防止几 GB 文件占满内存。
+    pub max_file_size: u64,
     pub file_scan_depth: Option<u32>,
     pub private_files: PathMatcher,
     pub hidden_files: PathMatcher,
@@ -64,6 +69,7 @@ impl Settings for WorktreeSettings {
         let hidden_files = worktree.hidden_files.unwrap().0;
         let read_only_files = worktree.read_only_files.unwrap_or_default().0;
         let scan_symlinks = worktree.scan_symlinks.unwrap();
+        let max_file_size = worktree.max_file_size.unwrap_or(DEFAULT_MAX_FILE_SIZE);
         let (file_scan_inclusions, parent_dir_scan_inclusions) =
             file_scan_inclusion_matchers(file_scan_inclusions);
 
@@ -76,6 +82,7 @@ impl Settings for WorktreeSettings {
             hidden_files: valid_path_matchers(hidden_files, "hidden_files"),
             read_only_files: valid_path_matchers(read_only_files, "read_only_files"),
             scan_symlinks,
+            max_file_size,
             file_scan_depth: worktree.file_scan_depth.filter(|depth| *depth > 0),
         }
     }

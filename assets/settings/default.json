@@ -1860,6 +1860,10 @@
   // Globs to match files that will be opened as read-only. You can still view these files,
   // but cannot edit them. This is useful for generated files or external dependencies.
   "read_only_files": [],
+  // The maximum size of a file that can be opened in the editor, in bytes. Larger files are not
+  // loaded, which prevents opening multi-gigabyte files from exhausting memory and freezing the
+  // system. `0` disables the limit.
+  "max_file_size": 536870912,
   // Git gutter behavior configuration.
   "git": {
     // Format for absolute Git dates: "locale", "iso", or a strftime format

@@ -4592,6 +4592,44 @@ async fn test_max_buffer_size_disables_language_and_language_servers(
 }
 
 #[gpui::test]
+async fn test_max_file_size_refuses_to_open_large_files(cx: &mut gpui::TestAppContext) {
+    init_test(cx);
+    cx.update(|cx| {
+        SettingsStore::update_global(cx, |settings, cx| {
+            settings.update_user_settings(cx, |settings| {
+                settings.project.worktree.max_file_size = Some(16);
+            });
+        })
+    });
+
+    let fs = FakeFs::new(cx.executor());
+    fs.insert_tree(
+        path!("/dir"),
+        json!({ "small.txt": "x".repeat(8), "big.txt": "x".repeat(64) }),
+    )
+    .await;
+
+    let project = Project::test(fs, [path!("/dir").as_ref()], cx).await;
+
+    // Below the limit: the file opens normally.
+    let small = project
+        .update(cx, |project, cx| {
+            project.open_local_buffer(path!("/dir/small.txt"), cx)
+        })
+        .await;
+    assert!(small.is_ok());
+
+    // Above the limit: opening fails before decoding, so no large allocation happens.
+    let big = project
+        .update(cx, |project, cx| {
+            project.open_local_buffer(path!("/dir/big.txt"), cx)
+        })
+        .await;
+    let error = big.expect_err("large file should be refused").to_string();
+    assert!(error.contains("too large"), "unexpected error: {error}");
+}
+
+#[gpui::test]
 async fn test_toggling_enable_language_server(cx: &mut gpui::TestAppContext) {
     init_test(cx);
 

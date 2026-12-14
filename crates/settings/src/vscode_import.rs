@@ -1148,6 +1148,7 @@ impl VsCodeSettings {
             // `files.watcherInclude` adds watch roots, not Git-ignore overrides
             file_scan_inclusions: None,
             scan_symlinks: None,
+            max_file_size: None,
             private_files: None,
             hidden_files: None,
             // Zed cannot represent the writable exceptions in `files.readonlyExclude`

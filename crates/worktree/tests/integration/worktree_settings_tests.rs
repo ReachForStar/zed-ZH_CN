@@ -21,6 +21,7 @@ fn make_settings_with_read_only(patterns: &[&str]) -> WorktreeSettings {
         )
         .unwrap(),
         scan_symlinks: Default::default(),
+        max_file_size: 0,
         file_scan_depth: None,
     }
 }

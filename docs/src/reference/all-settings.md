@@ -2883,6 +2883,18 @@ If the setting is set to `true`:
 
 The result is still `)))` and not `))))))`, which is what it would be by default.
 
+## Maximum File Size
+
+- Setting: `max_file_size`
+- Description: The maximum size of a file that can be opened in the editor, in bytes. Larger files are not loaded, which prevents opening multi-gigabyte files from exhausting memory and freezing the system. Set to `0` to disable the limit.
+- Default:
+
+```json [settings]
+{
+  "max_file_size": 536870912
+}
+```
+
 ## File Scan Exclusions
 
 - Setting: `file_scan_exclusions`

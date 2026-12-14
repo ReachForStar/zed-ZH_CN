@@ -195,6 +195,13 @@ pub struct WorktreeSettingsContent {
     ///
     /// Default: expanded
     pub scan_symlinks: Option<ScanSymlinksSetting>,
+    /// The maximum size of a file that can be opened in the editor, in bytes.
+    ///
+    /// Larger files are not loaded, which prevents opening multi-gigabyte files from exhausting
+    /// memory and freezing the system. `0` disables the limit.
+    ///
+    /// Default: `536870912` (512 MiB)
+    pub max_file_size: Option<u64>,
 
     /// Maximum directory depth to eagerly index outside of git repositories;
     /// contents of directories at this depth or deeper are indexed on demand.
