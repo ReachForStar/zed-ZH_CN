@@ -26,6 +26,8 @@ Zed 把整个文件放进 `text::Buffer` 的 rope，编辑、保存、搜索、�
 
 采用方案 2：`global_lsp_settings.max_buffer_size`（默认 52428800 字节 = 50 MiB，`0` 表示不限制）。超过阈值的缓冲区以纯文本打开：`detect_language_for_buffer` 直接返回并发出 `LanguageDetected { new_language: None }`，`register_buffer_with_language_servers` 与语言服务器重启后的 `didOpen` 循环都跳过。
 
+同时在 `Worktree::load_file` 增加硬上限 `max_file_size`（默认 512 MiB，`0` 不限制），在解码前拒绝更大文件，避免数 GB 文件耗尽内存。数 GB 文件的查看由独立的 [分页只读大文件查看器](../specs/large-file-viewer.md) 承接（方案 1，尚未实现）。
+
 ## 理由
 
 - 目标是把「打开即可查看」的大文件从数倍内存降到约一倍文件大小，并消除语法解析与 LSP 全量同步带来的卡顿；方案 2 直接命中这两个放大项。

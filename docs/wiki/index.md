@@ -34,6 +34,7 @@ updated: 2026-12-10
 - [合并 upstream/main（2026-12-10，7 提交）](specs/upstream-merge-2026-12-10.md) — 移除 Inline Assistant、清理死键、版本保持 1.31.0 与补充验证（Postgres/remote_server/Actions/GUI）
 - [合并 upstream/main（2026-12-13，23 提交）](specs/upstream-merge-2026-12-13.md) — Windows 安装器重写、ACP 5.8.0 会话分叉、TokenUsage 改 Option、版本保持 1.32.0 的验收标准与验证方式
 - [大文件内存与卡顿：阈值以上以纯文本打开](specs/large-file-memory.md) — 问题陈述、成功与失败边界、三个检查点与集成测试验证方式，明确分页加载不属于本次验收
+- [分页只读大文件查看器（设计）](specs/large-file-viewer.md) — 数 GB 文件的分页查看方案：行索引、页缓存、虚拟列表与打开分发；标 draft，实现待立项
 - [发布 v1.32.0（版本号与上游最新正式 release 一致）](specs/release-v1.32.0.md) — 版本号取上游 stable 最新 release、发布前需用户确认、标签/清单/Release 三者一致与三平台产物验收
 
 ## 查询沉淀 queries

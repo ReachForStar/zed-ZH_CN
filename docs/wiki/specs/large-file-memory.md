@@ -28,6 +28,7 @@ status: active
 - 打开小于阈值的文件行为不变：语言照常检测，语言服务器照常打开。
 - 阈值可通过用户设置覆盖，设为 `0` 时关闭该限制；`assets/settings/default.json`、`docs/src/reference/all-settings.md` 与实际字段一致。
 - 新增集成测试覆盖「小于阈值 → 有语言且收到 DidOpen」与「大于阈值 → 无语言、无服务器」两侧。
+- 打开超过 `max_file_size`（默认 536870912 字节 = 512 MiB）的文件时，在解码前直接报错且不分配大内存；`0` 表示不限制。小于上限的文件照常打开。
 
 失败例子（出现即不通过）：
 
@@ -43,11 +44,13 @@ status: active
 - 采用「大文件模式」：超过阈值的缓冲区按纯文本打开，跳过语言检测（因此不建语法树）与语言服务器注册。链路见 [大文件模式决策](../decisions/large-file-mode.md)。
 - 阈值放在 `global_lsp_settings.max_buffer_size`，与既有 `max_buffer_line_length` 同构：全局设置、默认值写在 `assets/settings/default.json`、`0` 表示关闭限制。
 - 检查点三个：`detect_language_for_buffer`（阻止语法解析）、`LocalLspStore::register_buffer_with_language_servers`（阻止注册）、语言服务器重启后的 `didOpen` 循环（阻止重新发送）。
+- 硬上限 `max_file_size`（`crates/worktree/src/worktree_settings.rs`，默认 512 MiB）在 `Worktree::load_file` 读取元数据后、解码前拦截，防止数 GB 文件占满内存；只解决「不卡死」，数 GB 查看由 [分页只读大文件查看器](large-file-viewer.md) 承接。
 - 不在本次实现分页只读查看器；如需真正按滚动加载，按决策页的备选方案单独立项。
 
 ## 验证方式
 
 - `cargo test -p project --test integration test_max_buffer_size`：新增用例通过；`test_max_buffer_line_length_can_be_overridden` 仍通过。
+- `cargo test -p project --test integration test_max_file_size`、`cargo test -p worktree --test integration worktree_settings`：通过。
 - `cargo check -p project -p settings_content -p editor --all-targets`。
 - `cargo clippy -p project -p settings_content -p editor --all-targets -- --deny warnings`。
 - 手工：把 `global_lsp_settings.max_buffer_size` 设为 `1024`，打开大于 1 KiB 的 `.rs` 文件，状态栏不显示语言服务器，编辑器无语法高亮；改回默认后重新打开恢复。
@@ -55,5 +58,6 @@ status: active
 ## 关联
 
 - [大文件内存排查](../queries/large-file-memory.md)
+- [分页只读大文件查看器（设计）](large-file-viewer.md)
 - [大文件模式决策](../decisions/large-file-mode.md)
 - [内存占用异常排查](../queries/zed-memory-usage-audit.md)

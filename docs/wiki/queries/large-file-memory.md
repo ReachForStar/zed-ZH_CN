@@ -37,11 +37,12 @@ status: active
   - `LocalLspStore::register_buffer_with_language_servers`：超过阈值不注册语言服务器；
   - 语言服务器重启后的 `didOpen` 循环：超过阈值跳过，避免重新发送全文。
 - 集成测试 `test_max_buffer_size_disables_language_and_language_servers`（`crates/project/tests/integration/project_tests.rs`）：阈值 16 字节时，8 字节文件正常检测语言并收到 `DidOpenTextDocument`，64 字节文件 `language()` 为 `None` 且不启动服务器。
+- 硬上限 `max_file_size`（`crates/worktree/src/worktree_settings.rs`，默认 536870912 字节，`0` 不限制）：`Worktree::load_file` 在 `metadata` 之后、解码之前比较大小，超限直接报错，避免进入 rope 分配。集成测试 `test_max_file_size_refuses_to_open_large_files`。
 
 ## 未解决 / 待确认
 
 - **未实测 RSS 数值**：本环境无法在 GUI 中打开真实大文件并采样内存；上述倍数来自代码路径与上游注释，不是本地压测结果。
-- **内存仍随文件线性增长**：rope 持全文，数 GB 文件仍可能吃满内存。要根治需实现分页只读查看器。
+- **内存仍随文件线性增长**：rope 持全文，因此现在用 `max_file_size` 硬上限拦住大文件（默认 512 MiB）。要真正查看数 GB 文件，需要 [分页只读大文件查看器](../specs/large-file-viewer.md)（设计已给出，未实现）。
 - **项目文件数很多时的卡顿**是另一类问题（工作树扫描、git 状态、面板），与本次改动无关，未处理。
 - 已打开的大文件在调高阈值后不会自动重新检测语言，需要关闭后重新打开。
 
