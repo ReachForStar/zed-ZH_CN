@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-12-10
+updated: 2026-12-20
 ---
 
 # Wiki 索引
@@ -12,13 +12,13 @@ updated: 2026-12-10
 
 - [智能体面板内置命令（/compact、/reload）](entities/agent-builtin-commands.md) — 内置命令由原生智能体公布并挂 Native 分类、`NativeRetryAction` 路由（内置名优先于同名技能/MCP）、`/reload` 不发起模型回合而刷新技能扫描/项目上下文/MCP 设置并写可关闭 notice、i18n 键与测试位置
 - [GitHub Wiki（对外文档页）](entities/github-wiki.md) — 首页 + 安装与更新 / 常见问题 / 汉化与贡献 / 发布流程四页 + `_Sidebar` 导航；中文页名相对链接、仓库文件绝对链接、事实来源与三处维护口径同步、`/wiki` 可达性校验
-- [README（本仓库对外说明）](entities/readme.md) — README 的章节顺序、事实口径（默认语言 zh-CN、70 分片 4065 键、四类议题表单、7 个发布产物）、顶部两行审查标记不可删、维护口径三处同步、链接与锚点校验方法
+- [README（本仓库对外说明）](entities/readme.md) — README 的章节顺序、事实口径（默认语言 zh-CN、70 分片 4054 键、四类议题表单、7 个发布产物）、顶部两行审查标记不可删、维护口径三处同步、链接与锚点校验方法
 
 ## 概念 concepts
 
 - [汉化 fork 同步 upstream 的合并模式与特性保留清单](concepts/fork-upstream-sync.md) — fetch 走 HTTPS、diff 判读陷阱、i18n×上游重构冲突解法、内部状态模型重构×fork 特性读旧字段、文案随模块迁移、上游新增测试×fork 特性语义分歧、PR 只开在 fork（上游 remote 无 push）、main 禁强推/禁删除且允许直推、特性保留清单
 - [汉化口径与批量替换工作流](concepts/i18n-localization-workflow.md) — 汉化/不汉化口径、mkplan+apply 批量流程、t! 返回类型适配、全量 clippy 门禁、未覆盖项
-- [fork 发布 release 的流程与版本号策略](concepts/fork-release-publishing.md) — v* 标签触发 release.yml、版本号由发布者指定且不落后上游正式版（`scripts/sync-upstream-version.py` + CI 三重校验）、三平台安装包（deb/exe/dmg）与 deb 打包要点、许可证门禁拦 AGPL（`pdf-render` 锁 1.3.0）、`verify_version` 需 runner token 避免 GitHub API 限流、deb 依赖测试夹具编译器不跟随 job 级 CC（clang-18 安装时机）、本地 Ubuntu 构建 Linux 安装包的可复现步骤（CRLF 脚本、版本化 clang/lld、CXX 强制传递、缺 dev 库软链），含 v1.27.0/v1.29.0/v1.29.1/v1.31.0/v1.32.0 发版记录、版本号超前时应用内更新说明以自建 GitHub Release 正文兜底、维护口径（汉化与打包之外尽量修 bug、官方已修复随合并同步、安装包随下个版本发布）、仓库功能开关（Issues/Wiki/Discussions）与开启方式、中文议题表单与 Discussions 分类配置、Wiki 首页创建限制、仓库角色与本仓贡献者口径（`.mailmap` + `CONTRIBUTORS.md`、`main --not upstream/main` 统计）
+- [fork 发布 release 的流程与版本号策略](concepts/fork-release-publishing.md) — v* 标签触发 release.yml、版本号由发布者指定且不落后上游正式版（`scripts/sync-upstream-version.py` + CI 三重校验）、三平台安装包（deb/exe/dmg）与 deb 打包要点、许可证门禁拦 AGPL（`pdf-render` 锁 1.3.0）、`verify_version` 需 runner token 避免 GitHub API 限流、deb 依赖测试夹具编译器不跟随 job 级 CC（clang-18 安装时机）、本地 Ubuntu 构建 Linux 安装包的可复现步骤（CRLF 脚本、版本化 clang/lld、CXX 强制传递、缺 dev 库软链），含 v1.27.0/v1.29.0/v1.29.1/v1.31.0/v1.32.0/v1.33.0 发版记录、版本号超前时应用内更新说明以自建 GitHub Release 正文兜底、维护口径（汉化与打包之外尽量修 bug、官方已修复随合并同步、安装包随下个版本发布）、仓库功能开关（Issues/Wiki/Discussions）与开启方式、中文议题表单与 Discussions 分类配置、Wiki 首页创建限制、仓库角色与本仓贡献者口径（`.mailmap` + `CONTRIBUTORS.md`、`main --not upstream/main` 统计）
 
 ## 源总结 sources
 
@@ -37,6 +37,7 @@ updated: 2026-12-10
 - [大文件内存与卡顿：阈值以上以纯文本打开](specs/large-file-memory.md) — 问题陈述、成功与失败边界、三个检查点与集成测试验证方式，明确分页加载不属于本次验收
 - [分页只读大文件查看器（设计）](specs/large-file-viewer.md) — 数 GB 文件的分页查看方案：行索引、页缓存、虚拟列表与打开分发；标 draft，实现待立项
 - [发布 v1.32.0（版本号与上游最新正式 release 一致）](specs/release-v1.32.0.md) — 版本号取上游 stable 最新 release、发布前需用户确认、标签/清单/Release 三者一致与三平台产物验收
+- [发布 v1.33.0（版本号取上游最新正式 release）](specs/release-v1.33.0.md) — 版本号取上游 stable 最新 release、不取预发布、基线 ea378e1a69、76 个上游提交与 fork 修复/特性的验收标准与验证方式
 
 ## 查询沉淀 queries
 

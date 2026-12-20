@@ -3,6 +3,8 @@
 > 只追加、不修改历史。可用 `grep "^## \[" docs/wiki/log.md | tail -5` 看最近记录。
 > 前缀格式：`## [YYYY-MM-DD] <init|feat|fix|query|lint|chore> | <简述>`
 
+## [2026-12-20] chore | 发布 v1.33.0：版本号取上游最新正式 release（v1.33.0，v1.34.0-pre 不取），Cargo.toml/Cargo.lock/README/RELEASE_NOTES 一致，提交 7048897c43，附注标签 v1.33.0 已推送，run 50596647579 的 verify_version 通过；发布说明覆盖 1ca4abb..ea378 76 提交，含 max_file_size、大文件纯文本、15 处冲突消解、10 新键/3 改键/31 死键清理；本地 cargo check -p zed、i18n 0 问题、deb 依赖测试 6 项断言通过
+
 ## [2026-12-20] feat | 合并 upstream/main（`ea378e1a69`，53 提交，329 文件）：15 处冲突（workflow 取删除、`Cargo.lock` 取上游后保 1.32.0、registry UI 抽取后重套 `t!`、Plan 枚举 `Delta*`→`Zed*`、`AiSettingItemSource::Registry`→`AcpRegistry`、`match_strings` 新签名、`AcpBetaFeatureFlag` 导入、`invalidate_mermaid_caches` 用 fork 名）；删除上游已移除的 `gpui_platform/screen-capture` 与 `gpui` `windows-manifest` feature；新增 10 个汉化键、更新 3 个键、清理 31 个新死键；`cargo check`/`clippy -D warnings`/`fmt` 全绿，9 个 crate 1394 项测试通过；沉淀 queries/upstream-merge-2026-12-20.md 与 specs/upstream-merge-2026-12-20.md
 
 ## [2026-11-13] chore | 发布 v1.29.1（2026-11-14 完成）：合并 upstream/main（1.30.0，76 提交）与两处修复后，删除首轮旧标签、在 `a8c7029f60` 重打附注标签 `v1.29.1` 推送，run 43379538856 全绿（verify 8s / Linux 83m / macOS 102m / Windows 96m / 发布 34s），Release「Zed 1.29.1 (汉化版)」标记 Latest，target_commitish 与标签同指 a8c7029f60，7 个产物齐全（含 zed-zh-cn_1.29.1_amd64.deb 74.5 MB）；同期记录版本号规则（用户指定，唯一例外「版本号与上游一致」）并更新 fork-release-publishing

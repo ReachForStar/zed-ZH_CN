@@ -51,7 +51,8 @@ status: active
 
 ## 执行结果
 
-- 待发布：版本号、README、发布说明、校验、提交、标签与 workflow 结果在完成后回填。
+- 已提交 `7048897c43`（`feat: 发布 v1.33.0`），附注标签 `v1.33.0` 已推送；run `50596647579` 的 `verify_version` 通过，三平台构建与 `validate_linux_deb` 由用户自行关注（约 1.5 小时）。
+- 本地验证：`--print` 输出 `1.33.0`，`--check-not-behind stable` 通过，i18n 0 问题，`cargo check -p zed` 通过，`tests/test-bundle-linux-deb` 6 项断言通过。
 
 ## 关联
 
