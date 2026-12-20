@@ -13,6 +13,13 @@ pub enum SandboxRow {
 }
 
 impl SandboxRow {
+    pub fn unrestricted_writes() -> Self {
+        Self::message(t!(
+            "agent_ui.thread_view.all_paths_except",
+            exceptions = agent::SANDBOX_WRITE_EXCEPTIONS
+        ))
+    }
+
     pub fn message(message: impl Into<SharedString>) -> Self {
         Self::Message(message.into())
     }
@@ -235,9 +242,7 @@ impl Component for SandboxStatusTooltip {
             .group(SandboxGroup::new("Network Access").row(SandboxRow::message("None")));
 
         let unrestricted_section = SandboxSection::new("Defined in your settings:")
-            .group(SandboxGroup::new("Write Access").row(SandboxRow::message(
-                "All paths except protected Git metadata",
-            )))
+            .group(SandboxGroup::new("Write Access").row(SandboxRow::unrestricted_writes()))
             .group(
                 SandboxGroup::new("Network Access")
                     .row(SandboxRow::message("All domains (unrestricted)")),

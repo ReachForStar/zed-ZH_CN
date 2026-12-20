@@ -127,8 +127,8 @@ pub(crate) fn render_sandbox_settings_page(
                     .tab_index(0),
                 )
                 .child(render_list_section(
-                    t!("settings_ui.sandbox_settings.allowed_domains").to_string(),
-                    t!("settings_ui.sandbox_settings.domains_description").to_string(),
+                    t!("settings_ui.sandbox_settings.allowed_domains"),
+                    t!("settings_ui.sandbox_settings.domains_description"),
                     host_rows,
                     add_host_input,
                     empty_border,
@@ -146,7 +146,13 @@ pub(crate) fn render_sandbox_settings_page(
                     SwitchField::new(
                         "sandbox-allow-fs-write-all",
                         Some(t!("settings_ui.sandbox_settings.allow_all_fs_writes")),
-                        Some(t!("settings_ui.sandbox_settings.allow_all_fs_writes_description").into()),
+                        Some(
+                            t!(
+                                "settings_ui.sandbox_settings.allow_all_fs_writes_description",
+                                exceptions = agent::SANDBOX_WRITE_EXCEPTIONS
+                            )
+                            .into(),
+                        ),
                         permissions.allow_fs_write_all,
                         move |state, _window, cx| {
                             set_allow_fs_write_all(*state == ToggleState::Selected, cx);
@@ -155,8 +161,11 @@ pub(crate) fn render_sandbox_settings_page(
                     .tab_index(0),
                 )
                 .child(render_list_section(
-                    t!("settings_ui.sandbox_settings.writable_paths").to_string(),
-                    t!("settings_ui.sandbox_settings.write_paths_description").to_string(),
+                    t!("settings_ui.sandbox_settings.writable_paths"),
+                    t!(
+                        "settings_ui.sandbox_settings.write_paths_description",
+                        exceptions = agent::SANDBOX_WRITE_EXCEPTIONS
+                    ),
                     path_rows,
                     add_path_input,
                     empty_border,
@@ -190,8 +199,8 @@ pub(crate) fn render_sandbox_settings_page(
 }
 
 fn render_list_section(
-    title: String,
-    description: String,
+    title: impl Into<SharedString>,
+    description: impl Into<SharedString>,
     rows: Vec<AnyElement>,
     add_input: AnyElement,
     empty_border: gpui::Hsla,

@@ -48,7 +48,7 @@ impl AiSettingItemStatus {
 pub enum AiSettingItemSource {
     Extension,
     Custom,
-    Registry,
+    AcpRegistry,
 }
 
 impl AiSettingItemSource {
@@ -56,14 +56,14 @@ impl AiSettingItemSource {
         match self {
             Self::Extension => IconName::ZedSrcExtension,
             Self::Custom => IconName::ZedSrcCustom,
-            Self::Registry => IconName::AcpRegistry,
+            Self::AcpRegistry => IconName::AcpRegistry,
         }
     }
 
     fn tooltip_text(&self, label: &str) -> String {
         match self {
             Self::Extension => t!("ui.ai_setting_item.source_extension", label = label),
-            Self::Registry => t!("ui.ai_setting_item.source_registry", label = label),
+            Self::AcpRegistry => t!("ui.ai_setting_item.source_registry", label = label),
             Self::Custom => t!("ui.ai_setting_item.source_custom", label = label),
         }
     }
@@ -374,7 +374,7 @@ impl Component for AiSettingItem {
                             "reg-agent",
                             "Devin Agent",
                             AiSettingItemStatus::Starting,
-                            AiSettingItemSource::Registry,
+                            AiSettingItemSource::AcpRegistry,
                         )
                         .icon(
                             Icon::new(IconName::ZedAssistant)

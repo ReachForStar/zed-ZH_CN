@@ -94,6 +94,12 @@ status: active
 - `script/bundle-linux` 的 `find_libs` 不打包 `libstdc++.so`（fork 刻意与上游相反：上游 `7b6be29669`（PR #57132）为 Ubuntu 20.04 加回该副本，但上游构建同在 `ubuntu-2204`、二进制实际要 glibc 2.35 + `GLIBCXX_3.4.30`，20.04 本就跑不起来；包内旧副本经 `DT_RPATH $ORIGIN/../lib` 抢先，宿主 `dlopen` 的 GPU 驱动会被拦。合并该 hunk 冲突时取 fork 侧。见 [Linux 包内 libstdc++ 抢占宿主 GPU 驱动](../queries/bundle-linux-libstdcxx-shadowing.md)。
 - **审查修复补丁（2026-12-03）**：对上游代码的 fork 侧修补，合并上游若改动同 hunk 会冲突，取 fork 侧——`crates/remote/src/transport/docker.rs` 的 `upload_directory_as_remote_user` 遍历（特殊文件与非 UTF-8 文件名显式报错）、`crates/remote_server/src/tcp.rs` 的 `MAX_STARTUP_INPUT`（10 MiB）、`crates/vim/src/visual.rs` 的 `test_visual_yank_highlight` 清除断言、`crates/dev_container/src/lib.rs` 的 `test_environment_falls_back_to_process_environment`（`vars_os`）。见 [审查近十次提交](../queries/review-last-10-commits-2026-12-03.md)。
 - `README.md` 顶部 `> [!IMPORTANT]` 与 `> Remove this line ...` 两行完好（.rules 硬规则，勿删）。
+- **GPUI 屏幕捕获外置（2026-12-20）**：上游 `daca364c57` 把屏幕捕获从 GPUI 移入 `crates/screen_capture`，`gpui_platform` 不再有 `screen-capture` feature，`gpui` 不再有 `windows-manifest` feature。合并时删除 `crates/zed/Cargo.toml` 的 `gpui_platform/screen-capture`（test-support、visual-tests）、`gpui_platform` 的 `screen-capture` feature 与 Windows 平台 `gpui` 依赖行；`crates/livekit_client/Cargo.toml` 改用 `screen_capture.workspace = true`。
+- **`fuzzy::match_strings` 签名（2026-12-20）**：上游改为 `candidates: Arc<Vec<T>>` + `cancel_flag: Arc<AtomicBool>`，调用传 `Default::default()`；`call_hierarchy`、`lsp_command_selector` 的旧 `as_slice()`/`&AtomicBool::new(false)` 需同步，`lsp_command_selector` 的 `candidates` 字段由 `Arc<[StringMatchCandidate]>` 改 `Arc<Vec<StringMatchCandidate>>`。
+- **`agent_ui` registry UI 抽取（2026-12-20）**：上游 `b1984ab992` 把 ACP registry 页面抽到 `crates/agent_ui/src/ui/registry.rs`（`RegistryPage`/`RegistryCard`/`RegistryAction`/`RegistryFilter`），`agent_registry_ui.rs` 只保留数据与动作。新模块的 filter 按钮、Learn More、Retry、Install/Remove/Installed/Unavailable、`ID: {id}` 都要在 `registry.rs` 内本地化；`RegistryPage.title`/`empty_state.message`/`RegistryCard.warning`/`link_button.tooltip` 类型由 `&'static str` 改 `SharedString`。
+- **上游重命名跟进（2026-12-20）**：`cloud_api_types::Plan` 的 `DeltaTrial`/`DeltaPayAsYouGo` 改 `ZedTrial`/`ZedPayAsYouGo`；`AiSettingItemSource::Registry` 改 `AcpRegistry`；`AcpThread::invalidate_mermaid_caches` 上游名与 fork `invalidate_embedded_diagrams_caches` 不同，调用点用 fork 名。
+- **上游重写大文件后的死键清理（2026-12-20）**：`conversation_view.rs`/`thread_view.rs`/`agent_registry_ui.rs` 重写后，用「HEAD 引用的键 − 当前引用的键」找出新死键（本轮 31 个），en 与 zh-CN 同步删除；既有死键（如 `inline_prompt_editor` 段）不属单次合并范围。
+- **测试链接缺 dev 软链（2026-12-20）**：本机只有 `libX11-xcb.so.1`，链接报 `unable to find library -lX11-xcb`；用 `LIBRARY_PATH` 指向 `tmp/libs/libX11-xcb.so` 软链，不改系统。`webrtc-sys` 构建脚本重新下载超时时用 `LK_CUSTOM_WEBRTC` 指向已解压的 `target/debug/build/webrtc-sys-*/out/webrtc-0001d84-4/linux-x64-release`。
 
 ## 关联页面
 
@@ -107,3 +113,4 @@ status: active
 - [msvc_spectre_libs 构建失败](../queries/msvc-spectre-libs-build-failure.md) — 本地编译 repl/zed 的环境前置。
 - [ACP 面板自动压缩上下文不生效](../queries/acp-auto-compact-external-agents.md) — fork 在 acp_thread 层的自有特性；同批修复 fs `watched_paths` merge 遗留。
 - [新建智能体会话慢](../queries/slow-new-agent-session.md) — 外部智能体二进制首次下发与目录路径误读。
+- [2026-12-20 合并 upstream/main（53 提交）](../queries/upstream-merge-2026-12-20.md) — GPUI 屏幕捕获外置、ACP v2 回溯、沙箱加固、registry UI 抽取的冲突消解与编译失败链。

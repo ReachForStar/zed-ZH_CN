@@ -31,7 +31,7 @@ impl RenderOnce for PlanChip {
             .blend(cx.theme().colors().text_accent.opacity(0.2));
 
         let (plan_name, label_color, bg_color) = match self.plan {
-            Plan::ZedFree | Plan::DeltaTrial | Plan::DeltaPayAsYouGo => {
+            Plan::ZedFree | Plan::ZedTrial | Plan::ZedPayAsYouGo => {
                 (t!("title_bar.plan.free"), Color::Default, free_chip_bg)
             }
             Plan::ZedProTrial => (t!("title_bar.plan.pro_trial"), Color::Accent, pro_chip_bg),

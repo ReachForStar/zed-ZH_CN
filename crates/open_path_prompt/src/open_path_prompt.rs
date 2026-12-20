@@ -103,7 +103,7 @@ impl OpenPathDelegate {
                 {
                     if i == 0 {
                         return Some(CandidateInfo {
-                            path: user_input.file.clone(),
+                            path: Arc::new(user_input.file.clone()),
                             is_dir: false,
                         });
                     } else {
@@ -326,7 +326,7 @@ struct UserInput {
 
 #[derive(Debug, Clone)]
 struct CandidateInfo {
-    path: StringMatchCandidate,
+    path: Arc<StringMatchCandidate>,
     is_dir: bool,
 }
 
@@ -661,11 +661,11 @@ impl PickerDelegate for OpenPathDelegate {
                     new_entries.insert(
                         0,
                         CandidateInfo {
-                            path: StringMatchCandidate {
+                            path: Arc::new(StringMatchCandidate {
                                 id: max_id + 1,
                                 string: current_dir.to_string(),
                                 char_bag: CharBag::from(current_dir),
-                            },
+                            }),
                             is_dir: true,
                         },
                     );
@@ -722,18 +722,18 @@ impl PickerDelegate for OpenPathDelegate {
                     } else if !suffix.is_empty() && entry.path.string == current_dir {
                         None
                     } else {
-                        Some(&entry.path)
+                        Some(entry.path.clone())
                     }
                 })
                 .collect::<Vec<_>>();
 
             let matches = fuzzy::match_strings(
-                candidates.as_slice(),
+                Arc::new(candidates),
                 &suffix,
                 false,
                 true,
                 100,
-                &cancel_flag,
+                cancel_flag.clone(),
                 cx.background_executor().clone(),
             )
             .await;
@@ -1057,7 +1057,7 @@ impl PickerDelegate for OpenPathDelegate {
                         match_positions,
                     )
                 } else {
-                    (candidate.path.string, match_positions)
+                    (candidate.path.string.clone(), match_positions)
                 };
                 Some(
                     ListItem::new(ix)
@@ -1199,7 +1199,7 @@ fn path_candidates(
         .iter()
         .enumerate()
         .map(|(ix, item)| CandidateInfo {
-            path: StringMatchCandidate::new(ix, &item.path.to_string_lossy()),
+            path: Arc::new(StringMatchCandidate::new(ix, &item.path.to_string_lossy())),
             is_dir: item.is_dir,
         })
         .collect()

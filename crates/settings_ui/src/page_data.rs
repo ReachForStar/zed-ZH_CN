@@ -3928,7 +3928,7 @@ fn languages_and_tools_page(cx: &App) -> SettingsPage {
 }
 
 fn search_and_files_page() -> SettingsPage {
-    fn search_section() -> [SettingsPageItem; 10] {
+    fn search_section() -> [SettingsPageItem; 11] {
         [
             SettingsPageItem::SectionHeader(t!("settings_ui.page_data.search_section").into()),
             SettingsPageItem::SettingItem(SettingItem {
@@ -4089,6 +4089,33 @@ fn search_and_files_page() -> SettingsPage {
                             .search
                             .get_or_insert_default()
                             .search_on_type = value;
+                    },
+                }),
+                metadata: None,
+                files: USER,
+            }),
+            SettingsPageItem::SettingItem(SettingItem {
+                title: t!("settings_ui.page_data.search_focus_results_on_confirm_title").into(),
+                description: t!(
+                    "settings_ui.page_data.search_focus_results_on_confirm_description"
+                )
+                .into(),
+                field: Box::new(SettingField {
+                    organization_override: None,
+                    json_path: Some("search.focus_results_on_confirm"),
+                    pick: |settings_content| {
+                        settings_content
+                            .editor
+                            .search
+                            .as_ref()
+                            .and_then(|search| search.focus_results_on_confirm.as_ref())
+                    },
+                    write: |settings_content, value, _| {
+                        settings_content
+                            .editor
+                            .search
+                            .get_or_insert_default()
+                            .focus_results_on_confirm = value;
                     },
                 }),
                 metadata: None,

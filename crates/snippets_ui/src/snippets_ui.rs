@@ -138,7 +138,7 @@ pub struct ScopeSelectorDelegate {
     workspace: WeakEntity<Workspace>,
     scope_selector: WeakEntity<ScopeSelector>,
     language_registry: Arc<LanguageRegistry>,
-    candidates: Vec<StringMatchCandidate>,
+    candidates: Arc<Vec<StringMatchCandidate>>,
     matches: Vec<StringMatch>,
     selected_index: usize,
     existing_scopes: HashSet<ScopeName>,
@@ -152,11 +152,13 @@ impl ScopeSelectorDelegate {
     ) -> Self {
         let languages = language_registry.language_names().into_iter();
 
-        let candidates = std::iter::once(LanguageName::new(GLOBAL_SCOPE_NAME))
-            .chain(languages)
-            .enumerate()
-            .map(|(candidate_id, name)| StringMatchCandidate::new(candidate_id, name.as_ref()))
-            .collect::<Vec<_>>();
+        let candidates = Arc::new(
+            std::iter::once(LanguageName::new(GLOBAL_SCOPE_NAME))
+                .chain(languages)
+                .enumerate()
+                .map(|(candidate_id, name)| StringMatchCandidate::new(candidate_id, name.as_ref()))
+                .collect(),
+        );
 
         let mut existing_scopes = HashSet::new();
 
@@ -276,29 +278,16 @@ impl PickerDelegate for ScopeSelectorDelegate {
         let background = cx.background_executor().clone();
         let candidates = self.candidates.clone();
         cx.spawn_in(window, async move |this, cx| {
-            let matches = if query.is_empty() {
-                candidates
-                    .into_iter()
-                    .enumerate()
-                    .map(|(index, candidate)| StringMatch {
-                        candidate_id: index,
-                        string: candidate.string,
-                        positions: Vec::new(),
-                        score: 0.0,
-                    })
-                    .collect()
-            } else {
-                match_strings(
-                    &candidates,
-                    &query,
-                    false,
-                    true,
-                    100,
-                    &Default::default(),
-                    background,
-                )
-                .await
-            };
+            let matches = match_strings(
+                candidates,
+                &query,
+                false,
+                true,
+                100,
+                Default::default(),
+                background,
+            )
+            .await;
 
             this.update(cx, |this, cx| {
                 let delegate = &mut this.delegate;

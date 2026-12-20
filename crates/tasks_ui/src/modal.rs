@@ -27,6 +27,7 @@ use zed_i18n::t;
 pub struct TasksModalDelegate {
     task_store: Entity<TaskStore>,
     candidates: Option<Vec<(TaskSourceKind, ResolvedTask)>>,
+    match_candidates: Arc<Vec<StringMatchCandidate>>,
     task_overrides: Option<TaskOverrides>,
     last_used_candidate_index: Option<usize>,
     divider_index: Option<usize>,
@@ -64,6 +65,7 @@ impl TasksModalDelegate {
             task_store,
             workspace,
             candidates: None,
+            match_candidates: Default::default(),
             matches: Vec::new(),
             last_used_candidate_index: None,
             divider_index: None,
@@ -115,6 +117,7 @@ impl TasksModalDelegate {
         // it doesn't make sense to requery the inventory for new candidates, as that's potentially costly and more often than not it should just return back
         // the original list without a removed entry.
         candidates.remove(ix);
+        self.match_candidates = string_match_candidates(candidates);
         if let Some(inventory) = self.task_store.read(cx).task_inventory().cloned() {
             inventory.update(cx, |inventory, _| {
                 inventory.delete_previously_used(&task.id);
@@ -197,6 +200,7 @@ impl TasksModal {
         self.picker.update(cx, |picker, cx| {
             picker.delegate.task_contexts = task_contexts;
             picker.delegate.last_used_candidate_index = last_used_candidate_index;
+            picker.delegate.match_candidates = string_match_candidates(&new_candidates);
             picker.delegate.candidates = Some(new_candidates);
             picker.refresh(window, cx);
         })
@@ -268,7 +272,7 @@ impl PickerDelegate for TasksModalDelegate {
         cx: &mut Context<picker::Picker<Self>>,
     ) -> Task<()> {
         let candidates = match &self.candidates {
-            Some(candidates) => Task::ready(string_match_candidates(candidates)),
+            Some(_) => Task::ready(self.match_candidates.clone()),
             None => {
                 if let Some(task_inventory) = self.task_store.read(cx).task_inventory().cloned() {
                     let task_list = task_inventory.update(cx, |this, cx| {
@@ -301,7 +305,7 @@ impl PickerDelegate for TasksModalDelegate {
                                 .unwrap_or(false);
                             (lsp_tasks, prefer_lsp)
                         }) else {
-                            return Vec::new();
+                            return Default::default();
                         };
 
                         let lsp_tasks = lsp_tasks.await;
@@ -336,14 +340,15 @@ impl PickerDelegate for TasksModalDelegate {
                                     },
                                 ));
                                 let match_candidates = string_match_candidates(&new_candidates);
-                                let _ = picker.delegate.candidates.insert(new_candidates);
+                                picker.delegate.match_candidates = match_candidates.clone();
+                                picker.delegate.candidates = Some(new_candidates);
                                 match_candidates
                             })
                             .ok()
                             .unwrap_or_default()
                     })
                 } else {
-                    Task::ready(Vec::new())
+                    Task::ready(Default::default())
                 }
             }
         };
@@ -351,12 +356,12 @@ impl PickerDelegate for TasksModalDelegate {
         cx.spawn_in(window, async move |picker, cx| {
             let candidates = candidates.await;
             let matches = fuzzy::match_strings(
-                &candidates,
+                candidates,
                 &query,
                 true,
                 true,
                 1000,
-                &Default::default(),
+                Default::default(),
                 cx.background_executor().clone(),
             )
             .await;
@@ -730,14 +735,18 @@ impl PickerDelegate for TasksModalDelegate {
     }
 }
 
-fn string_match_candidates<'a>(
-    candidates: impl IntoIterator<Item = &'a (TaskSourceKind, ResolvedTask)> + 'a,
-) -> Vec<StringMatchCandidate> {
-    candidates
-        .into_iter()
-        .enumerate()
-        .map(|(index, (_, candidate))| StringMatchCandidate::new(index, candidate.display_label()))
-        .collect()
+fn string_match_candidates(
+    candidates: &[(TaskSourceKind, ResolvedTask)],
+) -> Arc<Vec<StringMatchCandidate>> {
+    Arc::new(
+        candidates
+            .iter()
+            .enumerate()
+            .map(|(index, (_, candidate))| {
+                StringMatchCandidate::new(index, candidate.display_label())
+            })
+            .collect(),
+    )
 }
 
 #[cfg(test)]

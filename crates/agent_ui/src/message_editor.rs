@@ -2299,7 +2299,7 @@ fn image_preview_task_for_mention(
 
     Some(
         Task::ready(Ok::<Arc<Image>, String>(Arc::new(Image::from_bytes(
-            mention_image.format,
+            mention_image.format.clone(),
             bytes,
         ))))
         .shared(),
@@ -5782,7 +5782,7 @@ mod tests {
         image
             .write_to(&mut bitmap, image::ImageFormat::Bmp)
             .expect("encode clipboard bitmap");
-        let raw_image = gpui::Image::from_bytes(gpui::ImageFormat::Bmp, bitmap.into_inner());
+        let raw_image = gpui::Image::from_bytes(gpui::ImageFormat::BMP, bitmap.into_inner());
         (image, raw_image)
     }
 
